@@ -1,0 +1,101 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuimiPop · Formulación binaria</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#151c42;background-color:#314fcc;background-image:linear-gradient(#ffffff0e 1px,transparent 1px),linear-gradient(90deg,#ffffff0e 1px,transparent 1px);background-size:36px 36px;font:17px Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px 12px}
+main{width:min(100%,660px);min-width:0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header,footer{color:white;font:bold 14px monospace;margin:16px 2px}footer{opacity:.9;font-size:12px}article{background:#fffaf0;border:4px solid;border-radius:24px;padding:clamp(16px,4vw,36px);box-shadow:0 8px #151c42}
+.hero{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}svg{width:24%;max-width:128px;animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}h1{font:1000 clamp(36px,10vw,76px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0 0 9px;transform:rotate(-3deg);color:#ffda4e;-webkit-text-stroke:2px #151c42;text-shadow:-2px 0 #151c42,2px 0 #151c42,0 -2px #151c42,0 4px #151c42}h1 span{color:#5ceac4}h2{font-size:clamp(25px,5vw,36px);margin:10px 0;overflow-wrap:anywhere}p{line-height:1.45;margin:10px 0}.label,small{font:bold 14px monospace}.label{margin:22px 0 10px;text-transform:uppercase;letter-spacing:1px;color:#434e79}button,input{font:700 17px Arial;color:inherit;border:2px solid #151c42;border-radius:12px;background:white;padding:13px 8px;min-width:0;box-shadow:0 3px #151c42}button{cursor:pointer;touch-action:manipulation;transition:transform .1s}button:active{transform:translateY(3px);box-shadow:none}button:focus-visible,input:focus{outline:3px solid #ff8e41;outline-offset:3px}button small{display:block;font:14px Arial;margin-top:6px}button[aria-pressed=true],.yes{background:#63edc7}.no{background:#ffa9a3}.row button{flex:1;align-self:stretch}.go{background:#ffda4e;font-size:21px;width:100%;margin-top:24px;padding:16px;box-shadow:0 5px #151c42}.mini{font:bold 14px monospace;padding:8px 11px}.prompt{background:#202952;border-radius:15px;text-align:center;color:#fff;padding:26px 8px;margin:18px 0}.prompt small{color:#76f6d4}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answers button{min-height:76px;overflow-wrap:anywhere}.formula{font-size:26px}.prompt .formula{font-size:46px}.track{display:flex;gap:4px;margin:18px 0}.track i{height:9px;background:#d8dced;flex:1;border-radius:5px}.track .ok{background:#12b88f}.track .bad{background:#f56d68}input{width:100%;text-align:center;padding:17px}.note{margin-top:18px;padding:14px;border-radius:12px;background:#d4faee;line-height:1.45;overflow-wrap:anywhere}.error{background:#ffe0dc}.center{text-align:center}.score{font:bold 54px Arial}.sub{color:#4d5574;font-size:14px}button:disabled{opacity:1;color:inherit;cursor:default}
+@media(max-width:500px){body{padding:9px}button{font-size:15px}.row{gap:6px}button small{font-size:12px}.label{font-size:12px}.hero small{font-size:11px}.answers{gap:9px}h1{-webkit-text-stroke:1px}.formula{font-size:22px}footer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){svg{animation:none}}
+</style>
+<main><header><span>✦ FyQ / ESO</span><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 01</span></footer></main>
+<script>
+const app=document.querySelector('#app'),best=document.querySelector('#best')
+const mascot=`<svg viewBox="0 0 128 128" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="#151c42" d="M40 14h48v18h-6v26h6v8h6v8h6v8h6v8h6v20h-6v6H22v-6h-6V90h6v-8h6v-8h6v-8h6v-8h6V32h-6z"/>
+<path fill="#d2edff" d="M46 20h36v6H46zm6 12h24v28h6v8h6v8h6v8h6v8h6v16H22V92h6v-8h6v-8h6v-8h6v-8h6z"/>
+<path fill="#42e5b3" d="M40 70h18v5h16v-6h14v7h6v8h6v8h6v16H22V92h6v-8h6v-8h6z"/>
+<path fill="#151c42" d="M43 81h7v11h-7zm35 0h7v11h-7zM55 92h5v4h8v-4h5v5h-5v4h-8v-4h-5z"/>
+<path fill="#ff829a" d="M33 93h10v5H33zm52 0h10v5H85z"/>
+<path fill="#fff" d="M57 37h6v20h-6zM36 80h5v6h-5z"/>
+<path fill="#ffca31" d="M13 36h5v9h9v5h-9v9h-5v-9H4v-5h9zM109 8h4v7h7v4h-7v7h-4v-7h-7v-4h7z"/>
+<path fill="#26b991" d="M93 39h9v9h-9zM28 14h6v6h-6zM66 2h7v7h-7z"/></svg>`
+const elements={Fe:'hierro',Cu:'cobre',Sn:'estaño',Pb:'plomo',Ni:'níquel',Co:'cobalto',Cr:'cromo',Mn:'manganeso',Hg:'mercurio',Au:'oro',Pt:'platino',S:'azufre',N:'nitrógeno',C:'carbono',P:'fósforo',Ti:'titanio'}
+const neg={O:['óxido',2],Cl:['cloruro',1],F:['fluoruro',1],Br:['bromuro',1],I:['yoduro',1],S:['sulfuro',2]}
+const prefix=['','mono','di','tri','tetra','penta','hexa','hepta'],roman=['','I','II','III','IV','V','VI','VII']
+const bank=[]
+for(let [b,list] of Object.entries({
+O:'Fe23 Cu12 Sn24 Pb24 Ni2 Co2 Cr236 Mn247 Hg2 Au3 Pt24 S46 N12345 C24 Ti24',
+Cl:'Fe23 Cu12 Sn24 Pb2 Ni2 Co2 Cr23 Mn2 Hg2 Au13 Pt24 P35 C4 Ti34',
+F:'Fe23 Cu2 Sn24 Pb24 Ni2 Co23 Cr23 Mn23 Hg2 Au3 Pt24 S46 N3 P35 C4 Ti34',
+Br:'Fe23 Cu12 Sn24 Pb2 Ni2 Co2 Cr3 Mn2 Hg2 Au3 P35 C4 Ti4',
+I:'Fe2 Cu1 Sn24 Pb2 Ni2 Co2 Cr3 Mn2 Hg2 Au1 P3 Ti4',
+S:'Fe2 Cu12 Sn24 Pb2 Ni2 Co2 Mn2 Hg2 Pt2 C4 Ti2'
+}))for(let pair of list.split(' ')){
+let [,a,values]=pair.match(/([A-Za-z]+)(\d+)/)
+for(let v of values){
+let [anion,z]=neg[b],g=z===2&&v%2===0?2:1,x=z/g,y=v/g
+let pre=(y===1&&b!=='O'?'':prefix[y])+anion
+if(pre==='monoóxido')pre='monóxido'
+let name=pre+' de '+(x===1?'':'di')+elements[a]
+bank.push({a,b,x,y,z,v:+v,f:a+(x===1?'':x)+b+(y===1?'':y),names:[name,anion+' de '+elements[a]+'('+roman[v]+')']})
+}}
+const fmt=s=>s.replace(/[0-9]/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let config=[0,2,0],deck,history,streak,score,current,locked,review,key,record
+const groups=[['Nomenclatura','Prefijos<small>Tricloruro de hierro</small>','Stock<small>Cloruro de hierro(III)</small>'],['¿Qué quieres escribir?','Fórmulas','Nombres','Ambos'],['Cómo jugar','4 opciones','Escribir']]
+function home(){
+key='qp1'+config.join('');record=0;try{record=Number(localStorage.getItem(key))||0}catch{}
+best.textContent='★ Récord '+record+' pts'
+app.innerHTML=`<div class="hero"><div><h1>Quimi<span>Pop</span></h1><br><small>FORMULACIÓN BINARIA</small></div>${mascot}</div>`+groups.map(([title,...opts],i)=>`<div class="label">${title}</div><div class="row">${opts.map((o,j)=>`<button aria-pressed="${config[i]===j}" onclick="config[${i}]=${j};home()">${o}</button>`).join('')}</div>`).join('')+'<button class="go" onclick="start()">Jugar →</button><p class="center sub">10 retos · Sin límite de tiempo</p>'
+}
+function start(retry=false){
+review=retry
+deck=retry?history.filter(h=>!h.ok).map(h=>h.q):shuffle(bank).slice(0,10).map((c,i)=>({c,formula:config[1]===2?i%2===0:!config[1]}))
+history=[];streak=score=0;play()
+}
+function answer(c){return current.formula?c.f:c.names[config[0]]}
+function play(){
+locked=false;current=deck[history.length];if(!current)return finish()
+let {c,formula}=current,name=c.names[config[0]]
+app.innerHTML=`<div class="row"><div><button class="mini" onclick="home()">‹ Salir</button></div><small>Racha ×${streak}</small><b>★ ${score} pts</b></div>
+<div class="track">${deck.map((_,i)=>'<i class="'+(history[i]?(history[i].ok?'ok':'bad'):'')+'"></i>').join('')}</div>
+<div class="row"><small>${review?'Repaso':'Reto'} ${history.length+1} / ${deck.length}</small><small>${config[0]?'Stock · N.º de oxidación':'Prefijos'}</small></div>
+<div class="prompt"><small>${formula?'¿CUÁL ES SU FÓRMULA?':'¿CÓMO SE LLAMA?'}</small><h2 class="${formula?'':'formula'}">${formula?name:fmt(c.f)}</h2></div><div id="entry"></div><div aria-live="polite" id="feedback"></div>`
+let entry=document.querySelector('#entry')
+if(config[2]){
+entry.innerHTML=`<form><input aria-label="Respuesta" placeholder="${formula?'Escribe la fórmula':'Escribe el nombre'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" required><p class="sub">${formula?'Usa números normales y respeta las mayúsculas. Ej. CaCl2':config[0]?'Pon el número romano entre paréntesis. Ej. (II)':'Usa los prefijos mono-, di-, tri-…'}</p><button class="go">Comprobar</button></form>`
+let input=entry.querySelector('input');entry.querySelector('form').onsubmit=e=>{e.preventDefault();if(input.value.trim())check(input.value,input)}
+if(matchMedia('(pointer:fine)').matches)input.focus()
+}else{
+entry.className='answers'
+let pool=shuffle(bank.filter(d=>d!==c)).sort((l,r)=>similar(r)-similar(l))
+function similar(d){return (d.a===c.a?3:0)+(d.b===c.b?3:0)+(c.v===d.v?1:0)}
+for(let d of shuffle([c,...pool.slice(0,3)])){
+let btn=document.createElement('button');if(formula)btn.className='formula'
+btn.textContent=fmt(answer(d));btn.onclick=()=>check(answer(d),btn);entry.append(btn)
+}
+}}
+function norm(s){s=s.normalize('NFKC').trim();return current.formula?s:s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').replace(/ *\( */g,'(').replace(/ *\)/g,')')}
+function check(value,el){
+if(locked)return;locked=true
+let {c,formula}=current,target=answer(c),ok=norm(value)===norm(target)
+if(!formula&&!config[0]&&c.y===1&&c.b!=='O')ok ||= norm(value)===norm('mono'+target)
+let gain=ok?100+Math.min(streak,5)*10:0
+score+=gain;streak=ok?streak+1:0;
+document.querySelector('#app .row small').textContent='Racha ×'+streak
+document.querySelector('#app .row b').textContent='★ '+score+' pts'
+document.querySelectorAll('.track i')[history.length].className=ok?'ok':'bad';history.push({q:current,ok})
+document.querySelectorAll('#entry button,#entry input').forEach(b=>{b.disabled=true;if(b.textContent===fmt(target))b.classList.add('yes')})
+el.classList.add(ok?'yes':'no')
+let why=config[0]?`${c.y} × (−${c.z}) = −${c.y*c.z} por el ${c.b}. Para compensar, cada átomo de ${c.a} aporta +${c.v} (${roman[c.v]}).`:`${c.b} aparece ${c.y} ${c.y===1?'vez':'veces'}${c.y>1||c.b==='O'?' ('+prefix[c.y]+'-)':''} y ${c.a} aparece ${c.x} ${c.x===1?'vez':'veces (di-)'}. El subíndice 1 se omite.`
+document.querySelector('#feedback').innerHTML=`<div class="note ${ok?'':'error'}"><b>${ok?'¡Bien! +'+gain+' pts':'¡Casi! La solución es'}</b><br>${fmt(c.f)} · ${c.names[config[0]]}<br><span class="sub">${why}</span></div><button id="next" class="go" onclick="play()">${history.length===deck.length?'Ver resultado':'Siguiente'} →</button>`
+document.querySelector('#next').focus()
+}
+function finish(){
+let errors=history.filter(h=>!h.ok)
+let high=!review&&score>record
+if(high){try{localStorage.setItem(key,score)}catch{}best.textContent='★ Récord '+score+' pts'}
+app.innerHTML=`<div class="center">${mascot}<h2>${high?'¡Nuevo récord!':errors.length?'¡Ronda terminada!':'¡Pleno de aciertos!'}</h2><div class="score">${score} pts</div><p>${deck.length-errors.length} aciertos de ${deck.length}</p></div>`+(errors.length?'<div class="label">Para repasar</div>'+errors.map(({q:{c}})=>'<p>'+fmt(c.f)+' · '+c.names[config[0]]+'</p>').join('')+'<button class="go" onclick="start(true)">Repetir fallos</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
+}
+home()
+</script></html>
