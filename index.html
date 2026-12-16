@@ -148,8 +148,99 @@ article button small{font-size:clamp(12px,3vw,16px)}
 @media(min-width:801px) and (max-height:850px){.prompt{min-height:24vh}.answers button{min-height:16.5vh}header{margin:0 0 10px}.prompt h2:not(.formula){font-size:min(5.8vw,8.4vh)}}
 @media(max-height:720px) and (max-width:800px){.prompt{min-height:19svh}.answers button{min-height:16svh}.answers button:not(.formula){min-height:9svh}body:has(.hud) header{margin:0 0 8px}.track{margin:9px 0}}
 @media(min-width:801px) and (max-height:670px){.answers button{min-height:15vh;font-size:min(2.7vw,5.1vh)}.answers button.formula{font-size:min(5.5vw,9vh)}.prompt{min-height:21vh}.prompt h2.formula{font-size:12vh}.prompt small{font-size:3.4vh}.track{margin:7px 0}}
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
+body{display:block;padding:0;background:radial-gradient(ellipse at 48% 45%,#862ecf55,#32006966 73%,#1a004d),repeating-conic-gradient(from 6deg at 50% 43%,#471393 0 11deg,#5319a3 11deg 21deg);--gold:#ffdf29;--mint:#41ffdb}
+body:before,body:after{content:'';position:fixed;inset:0;pointer-events:none}
+body:before{background:radial-gradient(#fa52bc 1.8px, transparent 2px) 0 0/10px 10px;mask-image:linear-gradient(125deg,#0009,transparent 28%,transparent 73%,#0007)}
+body:after{background:#ff4798;clip-path:polygon(0 53%,5% 34%,2% 48%,6% 46%,0 66%,0 53%,0 100%,100% 100%,100% 47%,96% 58%,97% 49%,94% 52%,100% 30%,100% 100%,0 100%);z-index:0}
+main,body:has(.hud) main{position:fixed;z-index:1;min-height:0;left:50%;top:50%;width:min(91%,1640px);transform:translate(-50%,-50%) scale(var(--fit,1));padding:6px 0 12px}
+header{margin:0 0 6px}footer{margin:16px 0 0}
+button,article button,article button.go,.hud button,header button{border:3px solid #170d31;border-radius:32px;box-shadow:0 5px #170d31;font-weight:900}
+.hero h1{font-style:italic;transform:rotate(-8deg);text-shadow:3px 6px #180832,5px 10px #ff418f}
+.hero small{display:inline-block;background:#160835;color:white;padding:6px 16px;transform:rotate(-3deg)}
+.hero svg{transform:rotate(8deg);filter:drop-shadow(5px 8px #170d31)}
+article button[aria-pressed=false]{background:#fff3dc;color:#22113e;box-shadow:0 5px #170d31}
+article button[aria-pressed=true]{background:#41ffdb;box-shadow:0 5px #170d31,inset 0 0 0 3px #fff}
+article button.go{background:#ffdf29;box-shadow:0 6px #170d31,inset 0 -5px #ff9a22}
+.label{font-weight:900;font-size:clamp(17px,1.65vw,31px);text-shadow:1px 2px #1c003c}
+.label:before{color:#ffde25}
+article:has(.hud){display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 2vw}
+body:has(.hud) header{position:absolute;right:0;top:6px;height:var(--bar);margin:0}
+body:has(.hud) header span{display:none}
+body:has(.hud) header button,.hud button{background:#22103e;color:white;font:700 clamp(14px,1.45vw,22px) Arial;border:2px solid #bca3ff;padding:5px 13px;box-shadow:none}
+body:has(.hud) main{--bar:clamp(36px,6vh,64px)}
+.hud{grid-column:1;grid-row:1;height:var(--bar);gap:2vw}
+.track+.row{grid-column:2;grid-row:1;justify-content:center;gap:2vw;white-space:nowrap}
+.hud small,.hud b,.track+.row small{font-size:clamp(16px,1.65vw,28px)}
+.track+.row small:last-child{color:#61ffed}
+.track{grid-column:1/-1;grid-row:2;margin:7px 0 0;gap:5px}
+.track i{height:6px;background:#ffffff42}
+#clock{grid-row:1;grid-column:3;margin:0 clamp(104px,10vw,155px) 0 0;border-radius:50px;padding:3px 12px;font-size:clamp(19px,2vw,34px)}
+#clock i{display:none}
+article:has(.hud):after{content:'';grid-column:3;grid-row:1;width:clamp(104px,10vw,155px)}
+.prompt,#entry,#feedback{grid-column:1/-1}
+.prompt{min-height:32vh;gap:2.6vh;padding:3vh 0 4vh}
+.prompt small{background:#ffdd24;justify-self:center;transform:rotate(-2deg) skew(-7deg);color:#220c43;box-shadow:4px 4px #190831;padding:.18em .8em;font-weight:1000;font-style:italic}
+.prompt h2{color:#fffce6;text-shadow:0 .065em #1b083a,0 .11em #ff409b;font-size:min(6.6vw,11vh);line-height:1.08}
+.prompt h2.formula{font-size:min(12vw,18vh)}
+.answers{gap:3.3vh 2vw;padding:0 1vw 1vh}
+.answers button{border:clamp(3px,.36vw,6px) solid #170b32;box-shadow:0 7px #170b32,inset 0 -9px #19083220,inset 0 5px #ffffff5e;background:var(--bg);color:#190e3a;min-height:22vh;border-radius:5vw 2vw 5vw 2vw;transform:rotate(-1deg);font-weight:900}
+.answers button:nth-child(1){--bg:#23e9ff}
+.answers button:nth-child(2){--bg:#ffda24;transform:rotate(1deg);border-radius:2vw 5vw}
+.answers button:nth-child(3){--bg:#ff75b6;transform:rotate(.8deg);border-radius:2vw 5vw}
+.answers button:nth-child(4){--bg:#adff48}
+.answers button:before{top:-.38em;left:-.38em;background:#1a0b32;border:3px solid #fff9db;border-radius:50%;padding:0;width:1.9em;height:1.9em;display:grid;place-items:center;transform:rotate(-9deg);font:900 clamp(18px,2vw,34px) Arial}
+.answers button.formula{font-size:min(7vw,12vh)}
+.results div{border:4px solid #1b083a;box-shadow:0 6px #1b083a;border-radius:40px;background:#aaff4a;padding:3vh 12px}
+.results .wrong{background:#ff83ac}
+.explain{margin:4vh 0 0;font-weight:bold}
+.explain>div{flex:1}
+.results.formula strong{font-size:min(6.6vw,11vh)}
+.stage{background:#22094399;border:3px solid #9a65fa}
+.stage.loss{background:#500f48}
+.stage svg{max-width:min(18vh,180px)}
+.stage h2,.stage p{margin:4px}
+.score{font-size:clamp(34px,6vh,76px)}
+.end{display:grid;grid-template-columns:1fr 1.25fr;gap:2vh 3vw;align-items:center}
+.end .stage{grid-row:1/3}
+.end .row{grid-column:1/-1;margin:0!important}
+.end .go{margin:0}
+.reviewList p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:.48vh 4px;border-bottom:1px solid #ffffff42;line-height:1.16;font-size:min(2vw,3.3vh)}
+.reviewList b{color:#6effe2}
+@media(max-width:850px){
+main,body:has(.hud) main{width:93%}
+article:has(.hud){grid-template-columns:1fr auto}
+.track+.row{grid-row:3;grid-column:1/-1;justify-content:space-between;margin-top:8px}
+.hud{gap:3vw}.hud small,.hud b,.track+.row small{font-size:clamp(13px,3.7vw,19px)}
+#clock{grid-column:2;margin-right:44px;font-size:17px;padding:4px 8px}
+article:has(.hud):after{grid-column:2;width:44px}
+body:has(.hud) header button{font-size:0;padding:3px 8px}
+body:has(.hud) header button:before{content:'♫';font-size:18px}
+body:has(.hud) header button.muted:before{content:'×'}
+.prompt{min-height:27vh}.prompt h2{font-size:9vw}.prompt h2.formula{font-size:20vw}
+.answers{gap:2.5vh 3vw}.answers button.formula{font-size:9vw}
+.answers button{border-radius:30px!important;min-height:20vh;padding:14px 5px}
+.answers button:before{font-size:16px}
+.results.formula strong{font-size:9vw}
+footer{font-size:10px}
+}
+@media(max-width:600px){
+.end{display:flex;flex-direction:column;align-items:stretch}
+.end .stage{padding:10px 0}.end .stage svg{width:16%}
+.reviewList p{font-size:clamp(14px,4.2vw,21px)}
+.answers:not(:has(.formula)){gap:1.8vh;grid-template-columns:1fr}
+.answers button:not(.formula){min-height:10vh;padding:8px 26px;font-size:5.25vw}
+.answers button:not(.formula):before{top:calc(50% - 18px)}
+.hero small{padding:4px}
+}
+@media(orientation:landscape) and (max-height:520px){
+article:has(.hero){display:grid}.hero{flex-direction:column;gap:2vh}.hero svg{width:45%}.hero h1{font-size:7vw}.hero small{font-size:10px}
+.label{margin:6px 0 4px;font-size:14px}article button{padding:5px 4px;font-size:15px}article button.go{font-size:18px;margin-top:9px}
+footer,.center.sub{display:none}.prompt{min-height:24vh;gap:2vh}.prompt h2{font-size:9vh}.prompt h2.formula{font-size:14vh}.prompt small{font-size:4vh}
+.answers button{min-height:19vh;font-size:3vw}.answers button.formula{font-size:7vh}.explain{display:flex;font-size:16px}.results.formula strong{font-size:8vh}
+}
 </style>
-<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 05</span></footer></main>
+<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 06</span></footer></main>
 <script>
 const app=document.querySelector('#app'),best=document.querySelector('#best')
 const mascot=`<svg viewBox="0 0 128 128" aria-hidden="true" shape-rendering="crispEdges">
@@ -210,6 +301,7 @@ function runClock(){
  interval=setInterval(tick,60)
 }
 function home(){
+app.className=""
 clearClock()
 key='qp1'+config.slice(0,3).join('')+(config[3]?'-'+config[3]:'');record=0;try{record=Number(localStorage.getItem(key))||0}catch{}
 best.textContent='★ Récord '+record+' pts'
@@ -225,6 +317,7 @@ history=[];streak=score=0;play()
 }
 function answer(c){return current.formula?c.f:c.names[config[0]]}
 function play(){
+app.className=""
 stopGag?.()
 locked=false;current=deck[history.length];if(!current)return finish()
 let {c,formula}=current,name=c.names[config[0]]
@@ -232,7 +325,7 @@ app.innerHTML=`<div class="row hud"><div><button class="mini" onclick="home()">�
 <div class="track">${deck.map((_,i)=>'<i class="'+(history[i]?(history[i].ok?'ok':'bad'):i===history.length?'now':'')+'"></i>').join('')}</div>
 <div class="row"><small>${review?'Repaso':'Reto'} ${history.length+1} / ${deck.length}</small><small>${config[0]?'Stock · N.º de oxidación':'Prefijos'}</small></div>
 <div class="prompt"><small>${formula?'¿CUÁL ES SU FÓRMULA?':'¿CÓMO SE LLAMA?'}</small><h2 class="${formula?'':'formula'}">${formula?name:fmt(c.f)}</h2></div><div id="entry"></div><div aria-live="polite" id="feedback"></div>`
-document.querySelector('#app').scrollIntoView({block:'nearest'});window.scrollTo(0,0);runClock()
+window.scrollTo(0,0);runClock()
 let entry=document.querySelector('#entry')
 if(config[2]){
 entry.innerHTML=`<form><input aria-label="Respuesta" placeholder="${formula?'Escribe la fórmula':'Escribe el nombre'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" required><p class="sub">${formula?'Usa números normales y respeta las mayúsculas. Ej. CaCl2':config[0]?'Pon el número romano entre paréntesis. Ej. (II)':'Usa los prefijos mono-, di-, tri-…'}</p><button class="go">Comprobar</button></form>`
@@ -339,7 +432,7 @@ function unlock(){
 document.addEventListener('click',unlock,true)
 document.addEventListener('keydown',unlock,true)
 function toggleSound(){
- on=!on;document.querySelector('#sound').textContent=on?'♫ Sonido':'♫ Silencio'
+ on=!on;document.querySelector('#sound').classList.toggle('muted',!on);document.querySelector('#sound').textContent=on?'♫ Sonido':'♫ Silencio'
  if(!on&&audio){audio.close();audio=null}
  if(on)tune([72,76])
 }
@@ -368,8 +461,19 @@ let sprite=mascot
 if(!win)sprite=sprite.replace('#42e5b3','#fa899f').replace('M55 92h5v4h8v-4h5v5h-5v4h-8v-4h-5z','M55 101h5v-4h8v4h5v-5h-5v-4h-8v4h-5z').replace('</svg>','<path fill="#66dbff" d="M44 93h5v10h-5zM79 93h5v7h-5z"/></svg>')
 if(perfect)sprite=sprite.replace('</svg>','<path fill="#ffda4e" stroke="#151c42" stroke-width="3" d="M41 3l13 8 10-10 10 10 13-8-4 19H45z"/></svg>')
 let fx=Array.from({length:win?48:30},(_,i)=>`<i style="--x:${i%2?Math.random()*14:83+Math.random()*17}%;--col:${['#ffdc50','#ff7b99','#56edd2','#81adfe'][i%4]};--dur:${(win?2:1)+Math.random()}s;--delay:-${Math.random()*3}s"></i>`).join('')
-app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}${missed?'<div><b>¡Tiempo agotado!</b></div>':''}<h2>${perfect?'¡Pleno!':win?'¡Victoria!':'Game Over'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}${missed?' · Sin responder '+missed:''}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¡A por la revancha!'}</small></div>`+(errors.length?'<div class="label">Para repasar</div>'+errors.map(({q:{c},blank})=>'<p>'+(blank?'⏱ ':'')+fmt(c.f)+' · '+c.names[config[0]]+'</p>').join('')+'<button class="go" onclick="start(true)">Repasar pendientes</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
+app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}${missed?'<div><b>¡Tiempo agotado!</b></div>':''}<h2>${perfect?'¡Pleno!':win?'¡Victoria!':'Game Over'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}${missed?' · Sin responder '+missed:''}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¡A por la revancha!'}</small></div>`+(errors.length?'<div class="reviewList">'+errors.map(({q:{c},blank})=>'<p><b>'+(blank?'⏱ ':'')+fmt(c.f)+'</b>'+c.names[config[0]]+'</p>').join('')+'</div><button class="go" onclick="start(true)">Repasar pendientes</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
+app.classList.toggle('end',!!errors.length)
 window.scrollTo(0,0)
 }
+const main=document.querySelector('main')
+function fit(){
+ let v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight
+ if(v?.scale>1.01)return
+ main.style.top=(h/2+(v?.offsetTop||0))+'px'
+ main.style.setProperty('--fit',Math.min(1,(h-10)/main.offsetHeight,(w-8)/main.scrollWidth))
+}
+new ResizeObserver(fit).observe(main)
+window.visualViewport?.addEventListener('resize',fit)
+window.addEventListener('resize',fit)
 home()
 </script></html>
