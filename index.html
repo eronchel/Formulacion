@@ -287,8 +287,30 @@ svg.toon{overflow:visible;animation:none!important;transform:none!important}
 .toon g[transform]{transform-box:view-box;transform-origin:0 0}
 .gag section>div:not(.count){display:flex;gap:12px;align-items:center}
 .gag #next{padding:7px 16px}
+.gag section .zoom{display:grid;place-items:center;min-height:0;flex:1;width:100%;max-height:54vh;animation:closeup .48s ease-out both,pulseCam 1.15s .48s ease-in-out infinite alternate}
+.gag section .zoom .toon{width:100%;height:100%;max-width:none;max-height:none;min-height:0;margin:0;position:absolute;inset:0}
+.zoom{position:relative;transform-origin:50% 63%}
+.gag section{gap:1.2vh;padding:2vh 4vw}
+.gag section h3,.gag section strong{z-index:1}
+.gag section .zoom{margin:4vh 0 1vh;width:81%}
+.gag section h3{font-size:min(9vw,7.2vh)}
+.stage svg.toon{max-width:min(26vh,300px);width:46%;margin:3vh auto 0}
+.end .stage svg.toon{width:40%}
+@keyframes closeup{0%{transform:scale(.38) rotate(-9deg)}65%{transform:scale(1.045) rotate(2deg)}85%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes pulseCam{to{transform:scale(.88) rotate(-3deg)}}
+@media(min-aspect-ratio:6/5){
+.gag section{display:grid;grid-template-columns:48% 52%;grid-template-rows:auto auto auto auto auto;gap:3vh 0;align-content:center;justify-items:center;padding:3vh 4vw}
+.gag section .zoom{grid-column:1;grid-row:1/6;height:min(68vh,36vw);max-height:none;width:76%;margin:0}
+.gag section h3{font-size:min(5.8vw,10vh)}
+.gag section strong{font-size:min(3.75vw,6.6vh);max-width:100%;text-wrap:balance}
+.gag section p{font-size:min(2.15vw,4.2vh)}
+.gag section button{font-size:min(2vw,3.8vh)}
+.gag section b{font-size:min(2.5vw,5vh)}
+}
+@media(max-width:600px){.end .stage svg.toon{width:23%}}
+@media(prefers-reduced-motion:reduce){.gag section .zoom{animation:none}}
 </style>
-<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 07</span></footer></main>
+<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 08</span></footer></main>
 <script>
 const app=document.querySelector('#app'),best=document.querySelector('#best')
 function toon(n){
@@ -449,7 +471,7 @@ function react(ok,why,gain){
  const layer=document.createElement('dialog'),duration=ok?2150:5200
  layer.className='gag'+(ok?' good':'')
  let c=current.c
- layer.innerHTML=`<section><b>${ok?'✓ ¡BIEN! +'+gain:'✗ ¡FALLO!'}</b><h3>${['¡BUAAAA!','¡QUÉ MAREO!','¡PLOP!','¡QUÉ FLOW!','¡DESPEGAMOS!','¡OLE TÚ!'][n]}</h3>${toon(n)}<strong>${fmt(c.f)} · ${c.names[config[0]]}</strong><p>${why}</p><div><button id="pause">Ⅱ Pausa</button> <button id="next">Seguir ›</button></div><div class="count" style="--ms:${duration}ms"></div></section>`
+ layer.innerHTML=`<section><b>${ok?'✓ ¡BIEN! +'+gain:'✗ ¡FALLO!'}</b><h3>${['¡BUAAAA!','¡QUÉ MAREO!','¡PLOP!','¡QUÉ FLOW!','¡DESPEGAMOS!','¡OLE TÚ!'][n]}</h3><div class="zoom">${toon(n)}</div><strong>${fmt(c.f)} · ${c.names[config[0]]}</strong><p>${why}</p><div><button id="pause">Pausa</button> <button id="next">Seguir ›</button></div><div class="count" style="--ms:${duration}ms"></div></section>`
  document.body.append(layer);layer.showModal()
  const mute=cartoon(n),pause=layer.querySelector('#pause')
  let timer=setTimeout(advance,duration),paused=false
