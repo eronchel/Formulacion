@@ -62,8 +62,14 @@ body:has(.gag){overflow:hidden}
 @keyframes hit{from{transform:translate(50%,-180%) rotate(-420deg)}to{transform:translateY(45%) rotate(25deg)}}
 @keyframes flip{from{transform:translateY(45%) rotate(25deg)}to{transform:translate(-120%,250%) rotate(-680deg)}}
 @media(prefers-reduced-motion:reduce){.gag *{animation:none!important}}
+#clock{background:#ffdf61;color:#151c42;padding:7px 12px;border-radius:12px;display:flex;align-items:center;gap:12px;margin:12px 0;font:bold 24px monospace}
+#clock.urgent{background:#ac1735;color:white}
+#clock i{flex:1;background:#0002;border-radius:6px;overflow:hidden}
+#clock em{display:block;height:10px;background:currentColor;transform-origin:left}
+#clock.paused:after{content:"En pausa";font-size:14px}
+@media(max-width:500px){.hero{margin-bottom:10px}.label{margin-top:16px}.row button[aria-pressed]{padding:12px 3px}.row:has(button:nth-child(4)) button{font-size:14px}}
 </style>
-<main><header><span>✦ FyQ / ESO</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 03</span></footer></main>
+<main><header><span>✦ FyQ / ESO</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 04</span></footer></main>
 <script>
 const app=document.querySelector('#app'),best=document.querySelector('#best')
 const mascot=`<svg viewBox="0 0 128 128" aria-hidden="true" shape-rendering="crispEdges">
@@ -97,14 +103,42 @@ bank.push({a,b,x,y,z,v:+v,f:a+(x===1?'':x)+b+(y===1?'':y),names:[name,anion+' de
 }}
 const fmt=s=>s.replace(/[0-9]/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let config=[0,2,0],deck,history,streak,score,current,locked,review,key,record
-const groups=[['Nomenclatura','Prefijos<small>Tricloruro de hierro</small>','Stock<small>Cloruro de hierro(III)</small>'],['¿Qué quieres escribir?','Fórmulas','Nombres','Ambos'],['Cómo jugar','4 opciones','Escribir']]
+let config=[0,2,0,0],deck,history,streak,score,current,locked,review,key,record
+const groups=[['Nomenclatura','Prefijos<small>Tricloruro de hierro</small>','Stock<small>Cloruro de hierro(III)</small>'],['¿Qué quieres escribir?','Fórmulas','Nombres','Ambos'],['Cómo jugar','4 opciones','Escribir'],['Tiempo por partida','Sin límite','30 s','1 min','2 min']]
+let limit,remaining,deadline,interval,missed
+function clearClock(){clearInterval(interval);interval=null}
+function drawClock(ms){
+ const node=document.getElementById('clock'),secs=Math.ceil(ms/1000)
+ node.querySelector('span').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
+ node.querySelector('em').style.transform='scaleX('+ms/limit+')'
+ node.classList.toggle('urgent',secs<=10)
+}
+function tick(){
+ if(locked||interval===null)return
+ remaining=Math.max(0,deadline-performance.now())
+ if(remaining>0)return drawClock(remaining)
+ clearClock();locked=true
+ missed=deck.length-history.length
+ for(let q of deck.slice(history.length))history.push({q,ok:false,blank:true})
+ finish()
+}
+function runClock(){
+ if(!limit)return
+ document.querySelector('.track').insertAdjacentHTML('beforebegin','<div id="clock" role="timer" aria-label="Tiempo restante"><span></span><i><em></em></i></div>')
+ drawClock(remaining)
+ deadline=performance.now()+remaining
+ interval=setInterval(tick,60)
+}
 function home(){
-key='qp1'+config.join('');record=0;try{record=Number(localStorage.getItem(key))||0}catch{}
+clearClock()
+key='qp1'+config.slice(0,3).join('')+(config[3]?'-'+config[3]:'');record=0;try{record=Number(localStorage.getItem(key))||0}catch{}
 best.textContent='★ Récord '+record+' pts'
 app.innerHTML=`<div class="hero"><div><h1>Quimi<span>Pop</span></h1><br><small>FORMULACIÓN BINARIA</small></div>${mascot}</div>`+groups.map(([title,...opts],i)=>`<div class="label">${title}</div><div class="row">${opts.map((o,j)=>`<button aria-pressed="${config[i]===j}" onclick="config[${i}]=${j};home()">${o}</button>`).join('')}</div>`).join('')+'<button class="go" onclick="start()">Jugar →</button><p class="center sub">10 retos · Ganas con 5 aciertos</p>'
 }
 function start(retry=false){
+clearClock()
+limit=remaining=([0,30,60,120][config[3]]||0)*1000
+missed=0
 review=retry
 deck=retry?history.filter(h=>!h.ok).map(h=>h.q):shuffle(bank).slice(0,10).map((c,i)=>({c,formula:config[1]===2?i%2===0:!config[1]}))
 history=[];streak=score=0;play()
@@ -118,6 +152,7 @@ app.innerHTML=`<div class="row"><div><button class="mini" onclick="home()">‹ S
 <div class="track">${deck.map((_,i)=>'<i class="'+(history[i]?(history[i].ok?'ok':'bad'):'')+'"></i>').join('')}</div>
 <div class="row"><small>${review?'Repaso':'Reto'} ${history.length+1} / ${deck.length}</small><small>${config[0]?'Stock · N.º de oxidación':'Prefijos'}</small></div>
 <div class="prompt"><small>${formula?'¿CUÁL ES SU FÓRMULA?':'¿CÓMO SE LLAMA?'}</small><h2 class="${formula?'':'formula'}">${formula?name:fmt(c.f)}</h2></div><div id="entry"></div><div aria-live="polite" id="feedback"></div>`
+window.scrollTo(0,0);runClock()
 let entry=document.querySelector('#entry')
 if(config[2]){
 entry.innerHTML=`<form><input aria-label="Respuesta" placeholder="${formula?'Escribe la fórmula':'Escribe el nombre'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" required><p class="sub">${formula?'Usa números normales y respeta las mayúsculas. Ej. CaCl2':config[0]?'Pon el número romano entre paréntesis. Ej. (II)':'Usa los prefijos mono-, di-, tri-…'}</p><button class="go">Comprobar</button></form>`
@@ -187,7 +222,14 @@ function react(ok){
  stopGag=close;layer.onclick=close;layer.oncancel=e=>{e.preventDefault();close()}
 }
 function check(value,el){
-if(locked)return;locked=true
+if(locked)return
+if(limit){
+ tick()
+ if(locked)return
+ clearClock()
+ document.getElementById('clock').classList.add('paused')
+}
+locked=true
 let {c,formula}=current,target=answer(c),ok=norm(value)===norm(target)
 if(!formula&&!config[0]&&c.y===1&&c.b!=='O')ok ||= norm(value)===norm('mono'+target)
 let gain=ok?100+Math.min(streak,5)*10:0
@@ -229,6 +271,7 @@ function tune(notes,step=.115){
  })
 }
 function finish(){
+clearClock()
 let errors=history.filter(h=>!h.ok)
 let high=!review&&score>record
 if(high){try{localStorage.setItem(key,score)}catch{}best.textContent='★ Récord '+score+' pts'}
@@ -238,7 +281,7 @@ let sprite=mascot
 if(!win)sprite=sprite.replace('#42e5b3','#fa899f').replace('M55 92h5v4h8v-4h5v5h-5v4h-8v-4h-5z','M55 101h5v-4h8v4h5v-5h-5v-4h-8v4h-5z').replace('</svg>','<path fill="#66dbff" d="M44 93h5v10h-5zM79 93h5v7h-5z"/></svg>')
 if(perfect)sprite=sprite.replace('</svg>','<path fill="#ffda4e" stroke="#151c42" stroke-width="3" d="M41 3l13 8 10-10 10 10 13-8-4 19H45z"/></svg>')
 let fx=Array.from({length:win?48:30},(_,i)=>`<i style="--x:${i%2?Math.random()*14:83+Math.random()*17}%;--col:${['#ffdc50','#ff7b99','#56edd2','#81adfe'][i%4]};--dur:${(win?2:1)+Math.random()}s;--delay:-${Math.random()*3}s"></i>`).join('')
-app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}<h2>${perfect?'¡Pleno!':win?'¡Victoria!':'Game Over'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¡A por la revancha!'}</small></div>`+(errors.length?'<div class="label">Para repasar</div>'+errors.map(({q:{c}})=>'<p>'+fmt(c.f)+' · '+c.names[config[0]]+'</p>').join('')+'<button class="go" onclick="start(true)">Repetir fallos</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
+app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}${missed?'<div><b>¡Tiempo agotado!</b></div>':''}<h2>${perfect?'¡Pleno!':win?'¡Victoria!':'Game Over'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}${missed?' · Sin responder '+missed:''}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¡A por la revancha!'}</small></div>`+(errors.length?'<div class="label">Para repasar</div>'+errors.map(({q:{c},blank})=>'<p>'+(blank?'⏱ ':'')+fmt(c.f)+' · '+c.names[config[0]]+'</p>').join('')+'<button class="go" onclick="start(true)">Repasar pendientes</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
 window.scrollTo(0,0)
 }
 home()
