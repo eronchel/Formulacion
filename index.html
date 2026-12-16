@@ -6,8 +6,31 @@ main{width:min(100%,660px);min-width:0}header,footer,.row{display:flex;align-ite
 .hero{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}svg{width:24%;max-width:128px;animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}h1{font:1000 clamp(36px,10vw,76px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0 0 9px;transform:rotate(-3deg);color:#ffda4e;-webkit-text-stroke:2px #151c42;text-shadow:-2px 0 #151c42,2px 0 #151c42,0 -2px #151c42,0 4px #151c42}h1 span{color:#5ceac4}h2{font-size:clamp(25px,5vw,36px);margin:10px 0;overflow-wrap:anywhere}p{line-height:1.45;margin:10px 0}.label,small{font:bold 14px monospace}.label{margin:22px 0 10px;text-transform:uppercase;letter-spacing:1px;color:#434e79}button,input{font:700 17px Arial;color:inherit;border:2px solid #151c42;border-radius:12px;background:white;padding:13px 8px;min-width:0;box-shadow:0 3px #151c42}button{cursor:pointer;touch-action:manipulation;transition:transform .1s}button:active{transform:translateY(3px);box-shadow:none}button:focus-visible,input:focus{outline:3px solid #ff8e41;outline-offset:3px}button small{display:block;font:14px Arial;margin-top:6px}button[aria-pressed=true],.yes{background:#63edc7}.no{background:#ffa9a3}.row button{flex:1;align-self:stretch}.go{background:#ffda4e;font-size:21px;width:100%;margin-top:24px;padding:16px;box-shadow:0 5px #151c42}.mini{font:bold 14px monospace;padding:8px 11px}.prompt{background:#202952;border-radius:15px;text-align:center;color:#fff;padding:26px 8px;margin:18px 0}.prompt small{color:#76f6d4}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answers button{min-height:76px;overflow-wrap:anywhere}.formula{font-size:26px}.prompt .formula{font-size:46px}.track{display:flex;gap:4px;margin:18px 0}.track i{height:9px;background:#d8dced;flex:1;border-radius:5px}.track .ok{background:#12b88f}.track .bad{background:#f56d68}input{width:100%;text-align:center;padding:17px}.note{margin-top:18px;padding:14px;border-radius:12px;background:#d4faee;line-height:1.45;overflow-wrap:anywhere}.error{background:#ffe0dc}.center{text-align:center}.score{font:bold 54px Arial}.sub{color:#4d5574;font-size:14px}button:disabled{opacity:1;color:inherit;cursor:default}
 @media(max-width:500px){body{padding:9px}button{font-size:15px}.row{gap:6px}button small{font-size:12px}.label{font-size:12px}.hero small{font-size:11px}.answers{gap:9px}h1{-webkit-text-stroke:1px}.formula{font-size:22px}footer{font-size:10px}}
 @media(prefers-reduced-motion:reduce){svg{animation:none}}
+
+header button{color:#151c42}main{width:min(100%,920px)}
+@media(min-width:650px){
+body{font-size:21px;padding:8px 20px}button,input{font-size:23px;padding:17px 10px}
+button small,.sub,.mini{font-size:18px}.label,small,header{font-size:18px}
+.go{font-size:27px}.answers button{min-height:100px}.formula{font-size:36px}
+.prompt .formula{font-size:68px}h2{font-size:46px}.hero{justify-content:space-around}h1{font-size:clamp(72px,9vw,100px)}
+.hero svg{max-width:155px}.prompt{padding:38px 12px}.score{font-size:70px}}
+@media(max-width:649px){header{font-size:12px}header .mini{font-size:12px;padding:7px}button{font-size:17px;padding:16px 6px}.answers button{min-height:90px}h1{font-size:12vw}.label{font-size:14px}.prompt .formula{font-size:54px}.go{font-size:24px}}
+@media(max-width:360px){header{font-size:10px}button{font-size:15px}}
+.stage{position:relative;overflow:hidden;background:#202952;color:white;border-radius:20px;padding:20px 4px;isolation:isolate}
+.stage svg{width:36%;max-width:174px;animation:dance .65s ease-in-out infinite alternate;filter:drop-shadow(0 6px 0 #111633)}
+.stage h2{color:#ffda4e;font-weight:1000;text-shadow:0 4px #0f1333;text-transform:uppercase;animation:pop .5s both}
+.stage.loss{background:#452451}.loss h2{color:#ffabac}.loss svg{animation:shake .65s ease-out forwards}
+.stage i{position:absolute;top:-30px;left:var(--x);width:10px;height:18px;background:var(--col);animation:fall var(--dur) linear var(--delay) infinite;z-index:-1}
+.loss i{width:4px;height:34px;background:#a0baff66;transform:skew(-12deg);animation-name:rain}
+.perfect{background:repeating-conic-gradient(from 0deg at 50% 30%,#402b91 0deg 12deg,#5337ad 12deg 24deg)}
+@keyframes fall{to{transform:translate(24px,580px) rotate(590deg)}}
+@keyframes rain{to{transform:translate(-80px,580px) skew(-12deg)}}
+@keyframes dance{from{transform:translateY(6px) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
+@keyframes pop{from{transform:scale(.3)}70%{transform:scale(1.1)}to{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}100%{transform:rotate(12deg) translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.stage *{animation:none!important}}
 </style>
-<main><header><span>✦ FyQ / ESO</span><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 01</span></footer></main>
+<main><header><span>✦ FyQ / ESO</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 02</span></footer></main>
 <script>
 const app=document.querySelector('#app'),best=document.querySelector('#best')
 const mascot=`<svg viewBox="0 0 128 128" aria-hidden="true" shape-rendering="crispEdges">
@@ -46,7 +69,7 @@ const groups=[['Nomenclatura','Prefijos<small>Tricloruro de hierro</small>','Sto
 function home(){
 key='qp1'+config.join('');record=0;try{record=Number(localStorage.getItem(key))||0}catch{}
 best.textContent='★ Récord '+record+' pts'
-app.innerHTML=`<div class="hero"><div><h1>Quimi<span>Pop</span></h1><br><small>FORMULACIÓN BINARIA</small></div>${mascot}</div>`+groups.map(([title,...opts],i)=>`<div class="label">${title}</div><div class="row">${opts.map((o,j)=>`<button aria-pressed="${config[i]===j}" onclick="config[${i}]=${j};home()">${o}</button>`).join('')}</div>`).join('')+'<button class="go" onclick="start()">Jugar →</button><p class="center sub">10 retos · Sin límite de tiempo</p>'
+app.innerHTML=`<div class="hero"><div><h1>Quimi<span>Pop</span></h1><br><small>FORMULACIÓN BINARIA</small></div>${mascot}</div>`+groups.map(([title,...opts],i)=>`<div class="label">${title}</div><div class="row">${opts.map((o,j)=>`<button aria-pressed="${config[i]===j}" onclick="config[${i}]=${j};home()">${o}</button>`).join('')}</div>`).join('')+'<button class="go" onclick="start()">Jugar →</button><p class="center sub">10 retos · Ganas con 5 aciertos</p>'
 }
 function start(retry=false){
 review=retry
@@ -80,7 +103,7 @@ function check(value,el){
 if(locked)return;locked=true
 let {c,formula}=current,target=answer(c),ok=norm(value)===norm(target)
 if(!formula&&!config[0]&&c.y===1&&c.b!=='O')ok ||= norm(value)===norm('mono'+target)
-let gain=ok?100+Math.min(streak,5)*10:0
+tune(ok?[76,83]:[53,46],.075);let gain=ok?100+Math.min(streak,5)*10:0
 score+=gain;streak=ok?streak+1:0;
 document.querySelector('#app .row small').textContent='Racha ×'+streak
 document.querySelector('#app .row b').textContent='★ '+score+' pts'
@@ -91,11 +114,45 @@ let why=config[0]?`${c.y} × (−${c.z}) = −${c.y*c.z} por el ${c.b}. Para com
 document.querySelector('#feedback').innerHTML=`<div class="note ${ok?'':'error'}"><b>${ok?'¡Bien! +'+gain+' pts':'¡Casi! La solución es'}</b><br>${fmt(c.f)} · ${c.names[config[0]]}<br><span class="sub">${why}</span></div><button id="next" class="go" onclick="play()">${history.length===deck.length?'Ver resultado':'Siguiente'} →</button>`
 document.querySelector('#next').focus()
 }
+
+let audio,on=true
+function unlock(){
+ if(!on)return
+ try{audio ||= new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch{}
+}
+document.addEventListener('click',unlock,true)
+document.addEventListener('keydown',unlock,true)
+function toggleSound(){
+ on=!on;document.querySelector('#sound').textContent=on?'♫ Sonido':'♫ Silencio'
+ if(!on&&audio){audio.close();audio=null}
+ if(on)tune([72,76])
+}
+function tune(notes,step=.115){
+ unlock();if(!audio||!on)return
+ notes.forEach((n,i)=>{
+ if(!n)return
+ let t=audio.currentTime+i*step,len=i===notes.length-1?.46:step*.91
+ for(let k of [0,1]){
+ let o=audio.createOscillator(),g=audio.createGain()
+ o.type=k?'triangle':'square';o.frequency.value=440*2**((n-69-12*k)/12)
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(k?.105:.043,t+.009)
+ g.gain.exponentialRampToValueAtTime(.0001,t+len)
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+len+.01)
+ }
+ })
+}
 function finish(){
 let errors=history.filter(h=>!h.ok)
 let high=!review&&score>record
 if(high){try{localStorage.setItem(key,score)}catch{}best.textContent='★ Récord '+score+' pts'}
-app.innerHTML=`<div class="center">${mascot}<h2>${high?'¡Nuevo récord!':errors.length?'¡Ronda terminada!':'¡Pleno de aciertos!'}</h2><div class="score">${score} pts</div><p>${deck.length-errors.length} aciertos de ${deck.length}</p></div>`+(errors.length?'<div class="label">Para repasar</div>'+errors.map(({q:{c}})=>'<p>'+fmt(c.f)+' · '+c.names[config[0]]+'</p>').join('')+'<button class="go" onclick="start(true)">Repetir fallos</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
+let hits=deck.length-errors.length,win=hits*2>=deck.length,perfect=hits===deck.length&&!review
+tune(perfect?[60,64,67,72,76,79,84,0,79,84,88,91]:win?[60,64,67,72,0,67,72,76,79]:[64,63,60,0,55,54,49,43],win?.11:.165)
+let sprite=mascot
+if(!win)sprite=sprite.replace('#42e5b3','#fa899f').replace('M55 92h5v4h8v-4h5v5h-5v4h-8v-4h-5z','M55 101h5v-4h8v4h5v-5h-5v-4h-8v4h-5z').replace('</svg>','<path fill="#66dbff" d="M44 93h5v10h-5zM79 93h5v7h-5z"/></svg>')
+if(perfect)sprite=sprite.replace('</svg>','<path fill="#ffda4e" stroke="#151c42" stroke-width="3" d="M41 3l13 8 10-10 10 10 13-8-4 19H45z"/></svg>')
+let fx=Array.from({length:win?48:30},(_,i)=>`<i style="--x:${i%2?Math.random()*14:83+Math.random()*17}%;--col:${['#ffdc50','#ff7b99','#56edd2','#81adfe'][i%4]};--dur:${(win?2:1)+Math.random()}s;--delay:-${Math.random()*3}s"></i>`).join('')
+app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}<h2>${perfect?'¡Pleno!':win?'¡Victoria!':'Game Over'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¡A por la revancha!'}</small></div>`+(errors.length?'<div class="label">Para repasar</div>'+errors.map(({q:{c}})=>'<p>'+fmt(c.f)+' · '+c.names[config[0]]+'</p>').join('')+'<button class="go" onclick="start(true)">Repetir fallos</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
+window.scrollTo(0,0)
 }
 home()
 </script></html>
