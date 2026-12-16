@@ -309,8 +309,28 @@ svg.toon{overflow:visible;animation:none!important;transform:none!important}
 }
 @media(max-width:600px){.end .stage svg.toon{width:23%}}
 @media(prefers-reduced-motion:reduce){.gag section .zoom{animation:none}}
+
+dialog.gag{background:radial-gradient(ellipse at center,#ff4848 0%,#ed1125 56%,#bc001d 100%)}
+dialog.gag.good{background:radial-gradient(ellipse at center,#39ee77 0%,#00bd4a 56%,#008333 100%)}
+dialog.gag section{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2vh 2vw;gap:1.2vh}
+dialog.gag section b{font:900 min(6vw,4vh) Arial;color:white;border-radius:50px;padding:.18em .85em}
+dialog.gag section h3{font-size:min(10vw,8vh);text-shadow:0 .06em #241335,0 0 .11em #241335}
+dialog.gag section .zoom{flex:1 1 0;min-height:0;width:min(72vw,76vh);height:auto;max-height:56vh;margin:4vh 0 1vh;transform-origin:50% 50%;animation:arrive 2.25s linear both,hoverNear .72s 2.25s ease-in-out infinite alternate}
+dialog.gag section strong{font:900 min(6.6vw,4.7vh)/1.12 Arial;max-width:96vw;color:white;text-shadow:0 2px 3px #160a30,0 0 7px #160a30}
+dialog.gag section button{font-size:min(4vw,2.7vh)}
+@keyframes arrive{
+0%{transform:translate(0,-5%) scale(.035) rotate(-17deg)}
+17%{transform:translate(-12%,-3%) scale(.18) rotate(-12deg)}
+35%{transform:translate(11%,2%) scale(.34) rotate(13deg)}
+53%{transform:translate(-10%,-2%) scale(.52) rotate(-12deg)}
+70%{transform:translate(7%,1%) scale(.72) rotate(10deg)}
+86%{transform:translate(-3%,0) scale(.92) rotate(-6deg)}
+94%{transform:scale(1.035) rotate(3deg)}
+100%{transform:scale(.97) rotate(0deg)}}
+@keyframes hoverNear{from{transform:scale(.97)}to{transform:scale(1.02) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){dialog.gag section .zoom{animation:none}}
 </style>
-<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 08</span></footer></main>
+<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 09</span></footer></main>
 <script>
 const app=document.querySelector('#app'),best=document.querySelector('#best')
 function toon(n){
@@ -464,14 +484,14 @@ function cartoon(n){
  }
  return ()=>{bus.gain.setTargetAtTime(0,audio.currentTime,.012)}
 }
-function react(ok,why,gain){
+function react(ok,gain){
  stopGag?.()
  let k=+ok,n=(lastGag[k]+1+Math.floor(Math.random()*(lastGag[k]<0?3:2)))%3
  lastGag[k]=n;n+=3*k
- const layer=document.createElement('dialog'),duration=ok?2150:5200
+ const layer=document.createElement('dialog'),duration=ok?2800:3400
  layer.className='gag'+(ok?' good':'')
  let c=current.c
- layer.innerHTML=`<section><b>${ok?'✓ ¡BIEN! +'+gain:'✗ ¡FALLO!'}</b><h3>${['¡BUAAAA!','¡QUÉ MAREO!','¡PLOP!','¡QUÉ FLOW!','¡DESPEGAMOS!','¡OLE TÚ!'][n]}</h3><div class="zoom">${toon(n)}</div><strong>${fmt(c.f)} · ${c.names[config[0]]}</strong><p>${why}</p><div><button id="pause">Pausa</button> <button id="next">Seguir ›</button></div><div class="count" style="--ms:${duration}ms"></div></section>`
+ layer.innerHTML=`<section><b>${ok?'✓ ¡BIEN! +'+gain:'✗ ¡FALLO!'}</b><h3>${['¡BUAAAA!','¡QUÉ MAREO!','¡PLOP!','¡QUÉ FLOW!','¡DESPEGAMOS!','¡OLE TÚ!'][n]}</h3><div class="zoom">${toon(n)}</div><strong>${fmt(c.f)} · ${c.names[config[0]]}</strong><div><button id="pause">Pausa</button> <button id="next">Seguir ›</button></div><div class="count" style="--ms:${duration}ms"></div></section>`
  document.body.append(layer);layer.showModal()
  const mute=cartoon(n),pause=layer.querySelector('#pause')
  let timer=setTimeout(advance,duration),paused=false
@@ -506,8 +526,7 @@ document.querySelector('#app .row b').textContent='★ '+score+' pts'
 document.querySelectorAll('.track i')[history.length].className=ok?'ok':'bad';history.push({q:current,ok})
 document.querySelectorAll('#entry button,#entry input').forEach(b=>{b.disabled=true;if(b.textContent===fmt(target))b.classList.add('yes')})
 el.classList.add(ok?'yes':'no')
-let why=config[0]?`${c.y} × (−${c.z}) = −${c.y*c.z} por el ${c.b}. Para compensar, cada átomo de ${c.a} aporta +${c.v} (${roman[c.v]}).`:`${c.b} aparece ${c.y} ${c.y===1?'vez':'veces'}${c.y>1||c.b==='O'?' ('+prefix[c.y]+'-)':''} y ${c.a} aparece ${c.x} ${c.x===1?'vez':'veces (di-)'}. El subíndice 1 se omite.`
-react(ok,why,gain)
+react(ok,gain)
 }
 let audio,on=true
 function unlock(){
