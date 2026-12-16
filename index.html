@@ -29,8 +29,41 @@ button small,.sub,.mini{font-size:18px}.label,small,header{font-size:18px}
 @keyframes pop{from{transform:scale(.3)}70%{transform:scale(1.1)}to{transform:scale(1)}}
 @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}100%{transform:rotate(12deg) translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.stage *{animation:none!important}}
+body:has(.gag){overflow:hidden}
+.gag{--size:min(65vw,40vh,440px);position:fixed;inset:0;padding:0;margin:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;color:white;background:repeating-conic-gradient(#a31554 0deg 12deg,#c02257 12deg 24deg);cursor:pointer}
+.gag.good{background:repeating-conic-gradient(#392294 0deg 12deg,#5331b7 12deg 24deg)}
+.gag::backdrop{background:#151c42}
+.gag section{display:flex;height:100%;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:2vw;gap:1.6vh}
+.gag b{background:#14193a;color:#ffafbb;border-radius:10px;padding:.3em .8em;font:bold min(6vw,4vh) monospace}
+.good b{color:#60ffd1}
+.gag h3{margin:0;color:#ffe046;line-height:1;font:1000 min(10vw,11vh)/1 Arial;letter-spacing:-.05em;text-shadow:0 .065em #14193a;animation:pop .35s}
+.gag strong{font-size:min(6vw,4.2vh);text-shadow:0 3px #191342;max-width:92vw}
+.gag button{background:#151c42;font-size:min(4vw,2.6vh);padding:.5em 1em}
+.scene{position:relative;width:var(--size);height:calc(var(--size)*1.14)}
+.actor,.prop{position:absolute;width:100%;bottom:0;left:0}
+.actor svg{width:100%;max-width:none;animation:none;filter:drop-shadow(0 8px #191342)}
+.prop{font-size:calc(var(--size)*.54);line-height:1;top:0;bottom:auto;animation:hit .59s ease-in both}
+.smack .actor,.egg .actor{transform-origin:bottom;animation:squish .82s .48s both}
+.smack .prop{animation:hit .59s ease-in both,flip 1.4s .59s ease-in forwards}
+.alien .prop{animation:hover .42s infinite alternate}
+.alien .actor{animation:lift 1.9s .5s both}
+.alien .scene:before{content:"";position:absolute;inset:18% 0 0;background:#8affbf88;clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+.good .actor{animation:boogie .31s infinite alternate;transform-origin:bottom}
+.good .prop{animation:hover .32s infinite alternate;font-size:calc(var(--size)*.37)}
+.ole .prop{top:73%;left:21%;transform:rotate(44deg);animation:none}
+.gym .actor{animation:pump .6s infinite}
+.disco .prop{left:38%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pump{50%{transform:scale(1.2,.83)}}
+@keyframes boogie{from{transform:rotate(-19deg) translateY(-4%)}to{transform:rotate(19deg) scale(1.12,.87)}}
+@keyframes hover{to{transform:translateY(-16%) rotate(9deg)}}
+@keyframes lift{20%{transform:rotate(25deg)}65%{transform:translateY(-37%) rotate(720deg) scale(.5)}100%{transform:translateY(-45%) rotate(990deg) scale(0)}}
+@keyframes squish{20%{transform:scale(1.6,.24)}50%{transform:scale(.7,1.15)}75%{transform:scale(1.2,.72)}100%{transform:rotate(-13deg) scale(1.08,.87)}}
+@keyframes hit{from{transform:translate(50%,-180%) rotate(-420deg)}to{transform:translateY(45%) rotate(25deg)}}
+@keyframes flip{from{transform:translateY(45%) rotate(25deg)}to{transform:translate(-120%,250%) rotate(-680deg)}}
+@media(prefers-reduced-motion:reduce){.gag *{animation:none!important}}
 </style>
-<main><header><span>✦ FyQ / ESO</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 02</span></footer></main>
+<main><header><span>✦ FyQ / ESO</span><button id="sound" class="mini" onclick="toggleSound()">♫ Sonido</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <span>QUIMIPOP • 03</span></footer></main>
 <script>
 const app=document.querySelector('#app'),best=document.querySelector('#best')
 const mascot=`<svg viewBox="0 0 128 128" aria-hidden="true" shape-rendering="crispEdges">
@@ -78,6 +111,7 @@ history=[];streak=score=0;play()
 }
 function answer(c){return current.formula?c.f:c.names[config[0]]}
 function play(){
+stopGag?.()
 locked=false;current=deck[history.length];if(!current)return finish()
 let {c,formula}=current,name=c.names[config[0]]
 app.innerHTML=`<div class="row"><div><button class="mini" onclick="home()">‹ Salir</button></div><small>Racha ×${streak}</small><b>★ ${score} pts</b></div>
@@ -99,11 +133,64 @@ btn.textContent=fmt(answer(d));btn.onclick=()=>check(answer(d),btn);entry.append
 }
 }}
 function norm(s){s=s.normalize('NFKC').trim();return current.formula?s:s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').replace(/ *\( */g,'(').replace(/ *\)/g,')')}
+let lastGag=[-1,-1],stopGag
+const jokes=[
+['¡CHANCLAZO!','La chancla de la ciencia.','🩴','smack'],
+['¡QUÉ TORTILLA!','Se nos ha cuajado la fórmula.','🍳','egg'],
+['¡ME ABDUCEN!','Dicen que allí también entra en el examen.','🛸','alien'],
+['¡QUÉ ARTE!','¡Ole ese salero químico!','🌹','ole'],
+['¡MÍSTER MOL!','Hoy toca entrenar los subíndices.','🏋️','gym'],
+['¡QUÉ MÁQUINA!','La pista de baile es tuya.','🪩','disco']]
+function cartoon(n){
+ if(!audio||!on)return
+ let bus=audio.createGain(),t=audio.currentTime
+ bus.connect(audio.destination)
+ function fx(dt,from,to,len,type='sine',v=.14,wobble=0){
+ let o=audio.createOscillator(),g=audio.createGain(),a=t+dt
+ o.type=type;o.frequency.setValueAtTime(from,a);o.frequency.exponentialRampToValueAtTime(to,a+len)
+ if(wobble){
+ let l=audio.createOscillator(),d=audio.createGain();l.frequency.value=11;d.gain.value=wobble;l.connect(d);d.connect(o.frequency);l.start(a);l.stop(a+len)}
+ g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.013);g.gain.setValueAtTime(v*.76,a+len*.72);g.gain.exponentialRampToValueAtTime(.0001,a+len)
+ o.connect(g);g.connect(bus);o.start(a);o.stop(a+len)
+ }
+ if(n<3){
+ fx(0,n===2?200:1440,n===2?1200:130,.62,'sine',.13,32)
+ fx(.54,240,40,.28,'triangle',.29)
+ if(n===0)for(let i=0;i<4;i++)fx(.59+i*.27,600-i*80,88,.26,'triangle',.21,65)
+ if(n===1)for(let i=0;i<7;i++)fx(.61+i*.15,160+i*42,650,.115,'sine',.12,45)
+ if(n===2)fx(.56,125,1550,1.18,'triangle',.18,86)
+ fx(1.7,210,63,.95,'sawtooth',.073,17);fx(1.71,215,59,.95,'triangle',.13,9)
+ }else{
+ let riff=[[392,440,466,440,392,349,330,0,330,392,440,466,440,392,330],[196,0,262,0,330,0,392,0,523,659,784,0,784,1047,1318],[330,392,494,0,659,587,494,392,330,0,392,494,659,784,988]][n-3]
+ riff.forEach((f,i)=>{if(f)fx(i*.15,f*.91,f,i===14?.47:.147,'square',.046,4)
+ if(i%2===0){fx(i*.15,160,40,.135,'sine',.23);fx(i*.15,f?f/4:98,f?f/4:98,.23,'triangle',.16)}})
+ fx(.45,270,1150,.38,'sine',.085,35);fx(1.76,380,1510,.39,'sine',.09,45)
+ }
+ return ()=>{bus.gain.setTargetAtTime(0,audio.currentTime,.012)}
+}
+function react(ok){
+ stopGag?.()
+ let k=+ok,n=(lastGag[k]+1+Math.floor(Math.random()*(lastGag[k]<0?3:2)))%3
+ lastGag[k]=n;n+=3*k
+ let [title,line,item,kind]=jokes[n],layer=document.createElement('dialog')
+ layer.className='gag '+kind+(ok?' good':'')
+ let face=ok?'<path fill="#13152c" d="M32 77H96V82H92V92H70V88H66V83H62V88H58V92H36V82H32Z"/><path stroke="white" stroke-width="3" d="M41 88l7-7m29 7 7-7"/>':'<path stroke="#181834" stroke-width="4" d="M39 79l14 14m-14 0 14-14m22 0 14 14m0-14L75 93"/><ellipse cx="64" cy="98" rx="8" ry="7" fill="#391d40"/>'
+ if(n===4)face+='<path stroke="#171632" stroke-width="5" fill="#ffc756" d="M27 92Q-3 91 8 54L19 54 15 68Q30 62 32 84ZM101 92Q131 91 120 54L109 54 113 68Q98 62 96 84Z"/>'
+ let guy=mascot.replace('</svg>',face+'</svg>').replace('#42e5b3',ok?'#42e5b3':'#ff9195')
+ layer.innerHTML=`<section><b>${ok?'✓ ¡ACIERTO!':'✗ ¡FALLO!'}</b><h3>${title}</h3><div class="scene"><div class="actor">${guy}</div><div class="prop">${item}</div></div><strong>${line}</strong><button>Toca para saltar</button></section>`
+ document.body.append(layer);layer.showModal()
+ let mute=cartoon(n),timer=setTimeout(close,2800)
+ function close(){
+ clearTimeout(timer);mute?.();layer.close();layer.remove();stopGag=null
+ document.getElementById('next')?.focus()
+ }
+ stopGag=close;layer.onclick=close;layer.oncancel=e=>{e.preventDefault();close()}
+}
 function check(value,el){
 if(locked)return;locked=true
 let {c,formula}=current,target=answer(c),ok=norm(value)===norm(target)
 if(!formula&&!config[0]&&c.y===1&&c.b!=='O')ok ||= norm(value)===norm('mono'+target)
-tune(ok?[76,83]:[53,46],.075);let gain=ok?100+Math.min(streak,5)*10:0
+let gain=ok?100+Math.min(streak,5)*10:0
 score+=gain;streak=ok?streak+1:0;
 document.querySelector('#app .row small').textContent='Racha ×'+streak
 document.querySelector('#app .row b').textContent='★ '+score+' pts'
@@ -112,7 +199,7 @@ document.querySelectorAll('#entry button,#entry input').forEach(b=>{b.disabled=t
 el.classList.add(ok?'yes':'no')
 let why=config[0]?`${c.y} × (−${c.z}) = −${c.y*c.z} por el ${c.b}. Para compensar, cada átomo de ${c.a} aporta +${c.v} (${roman[c.v]}).`:`${c.b} aparece ${c.y} ${c.y===1?'vez':'veces'}${c.y>1||c.b==='O'?' ('+prefix[c.y]+'-)':''} y ${c.a} aparece ${c.x} ${c.x===1?'vez':'veces (di-)'}. El subíndice 1 se omite.`
 document.querySelector('#feedback').innerHTML=`<div class="note ${ok?'':'error'}"><b>${ok?'¡Bien! +'+gain+' pts':'¡Casi! La solución es'}</b><br>${fmt(c.f)} · ${c.names[config[0]]}<br><span class="sub">${why}</span></div><button id="next" class="go" onclick="play()">${history.length===deck.length?'Ver resultado':'Siguiente'} →</button>`
-document.querySelector('#next').focus()
+react(ok)
 }
 
 let audio,on=true
