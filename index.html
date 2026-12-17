@@ -382,8 +382,27 @@ dialog.response{position:fixed;inset:0;background:#160c32;color:#fff;margin:0;pa
 .hud~.mixer{grid-column:1/-1}
 article:has(.hero) .mixer{grid-column:2}
 @media(max-aspect-ratio:3/4){.val section{gap:3.6vh}.val .board{width:100vw}.val .vcue{font-size:5vw}}
+#listen{background:#241241;color:#fff;border:2px solid #aa9df3;font-size:clamp(13px,1.3vw,20px);padding:5px 12px;box-shadow:none}
+#listen[aria-pressed=true]{color:#63ffca}
+.mixer{gap:7px}
+@media(max-width:450px){.mixer input{width:29vw}#listen{padding:5px 7px}}
+header #leaders{font-size:clamp(12px,1.4vw,20px);color:#ffdc4a;padding:6px 12px}
+body:has(.hud) #leaders{display:none}
+.initials{display:grid;justify-items:center;gap:7px;margin:12px auto 6px;font-weight:bold;font-size:clamp(14px,1.45vw,23px)}
+.initials div{display:flex;gap:9px;justify-content:center}
+.initials #tag{font:bold clamp(22px,2.4vw,36px) monospace;letter-spacing:.14em;padding:6px;width:5em;border-radius:12px;text-align:center}
+.initials button,.scores button{background:#ffdf29;padding:7px 15px;font-size:clamp(16px,1.6vw,23px);color:#1a1033}
+.scores{margin:auto;border-radius:24px;padding:min(3vh,24px) min(4vw,34px);background:#201140;color:white;width:min(96vw,640px);border:3px solid #9966ef;text-align:center;max-height:98dvh}
+.scores::backdrop{background:#10062bea}
+.scores h2{color:#ffdd40;font-size:min(7vh,9vw);margin:0}
+.scores table{width:100%;border-collapse:collapse;font:bold min(3.1vh,4.7vw) monospace}
+.scores th{color:#a7a5d7;font:700 min(2.6vh,3.8vw) Arial}
+.scores td,.scores th{padding:.51vh 0;border-bottom:1px solid #ffffff25}
+.scores .mine{background:#56e8c3;color:#170636}
+.scores p{font-size:min(2.8vh,4vw);margin:1vh 0}
+@media(max-width:600px){header>span:first-child{display:none}header{justify-content:space-between}header #leaders{padding:5px 8px}header #sound{padding:5px 6px;font-size:12px}}
 </style>
-<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">FX activos</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <button class="mini" id="motion" aria-pressed="true" onclick="toggleMotion()">Animación ON</button></footer></main>
+<main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">FX activos</button><button id="leaders" onclick="ranking()">★ Ranking</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <button class="mini" id="motion" aria-pressed="true" onclick="toggleMotion()">Animación ON</button></footer></main>
 <script>
 const app=document.querySelector('#app'),best=document.querySelector('#best')
 function toon(n){
@@ -480,7 +499,7 @@ function runClock(){
  interval=setInterval(tick,60)
 }
 function home(){
-musicStop()
+musicStart()
 stopGag?.()
 app.className=""
 clearClock()
@@ -567,30 +586,45 @@ function toggleMotion(){
  button.textContent='Animación '+(animate?'ON':'OFF')
  button.setAttribute('aria-pressed',String(animate))
 }
-let musicCtx,bgm,musicLoop,low=false,volume=24
-try{volume=Number(localStorage.getItem('qp_music')??24)}catch{}
-const mixer=document.createElement('label')
+let musicCtx,bgm,musicLoop,low=false,volume=65
+try{volume=Number(localStorage.getItem('qp_music14')??65)}catch{}
+const mixer=document.createElement('div')
 mixer.className='mixer'
-mixer.innerHTML=`Música <input type="range" min="0" max="100" aria-label="Volumen de música" value="${volume}"><output>${volume}%</output>`
+mixer.innerHTML=`<button id="listen" type="button">♫ Música</button><input type="range" min="0" max="100" aria-label="Volumen de música" value="${volume}"><output>${volume}%</output>`
+const listen=mixer.querySelector('#listen')
+function displayMusic(){
+ listen.textContent=!volume?'Activar música':musicCtx?.state==='running'&&musicLoop?'♫ Música':'▶ Activar música'
+ listen.setAttribute('aria-pressed',String(!!volume&&musicCtx?.state==='running'&&!!musicLoop))
+}
+let previous=volume||65
+listen.onclick=()=>{
+ const slider=mixer.querySelector('input')
+ if(volume&&listen.getAttribute('aria-pressed')==='true'&&musicCtx?.state==='running'){previous=volume;slider.value=0}
+ else slider.value=volume||previous
+ slider.dispatchEvent(new Event('input'))
+}
 mixer.querySelector('input').oninput=e=>{
  volume=Number(e.target.value);mixer.querySelector('output').textContent=volume+'%'
- try{localStorage.setItem('qp_music',volume)}catch{}
- if(current&&!musicLoop&&app.querySelector('.hud'))musicStart()
+ try{localStorage.setItem('qp_music14',volume)}catch{}
+ musicStart();displayMusic()
  duck(low)
 }
 function duck(value){
  low=value
- if(bgm)bgm.gain.setTargetAtTime(volume/100*(low?.28:1),musicCtx.currentTime,.045)
+ if(bgm)bgm.gain.setTargetAtTime(volume/100*(low ? .42 : 1.65),musicCtx.currentTime,.045)
 }
 function musicStop(){
  clearInterval(musicLoop);musicLoop=null
  if(bgm){bgm.gain.setTargetAtTime(0,musicCtx.currentTime,.02);bgm=null}
 }
 function musicStart(){
- musicStop()
  try{
- musicCtx ||= new (window.AudioContext||window.webkitAudioContext)()
- if(musicCtx.state==='suspended')musicCtx.resume()
+ unlock()
+ if(!audio)return
+ if(musicLoop&&musicCtx===audio){displayMusic();return}
+ musicStop()
+ musicCtx=audio
+ musicCtx.onstatechange=displayMusic
  bgm=musicCtx.createGain();bgm.gain.value=0;bgm.connect(musicCtx.destination);duck(false)
  let next=musicCtx.currentTime+.04,i=0
  const chords=[[48,55,64,69],[45,52,60,67],[50,57,65,72],[43,50,59,65],[48,55,64,71],[41,48,57,64],[50,57,60,65],[43,50,59,65]]
@@ -606,15 +640,15 @@ function musicStart(){
  if(next<musicCtx.currentTime)next=musicCtx.currentTime+.02
  while(next<musicCtx.currentTime+.12){
  const bar=Math.floor(i/8)%8,s=i%8,c=chords[bar]
- if(s===0||s===4)note(c[s===0?0:1]-12,.56,.23)
+ if(s===0||s===4)note(c[s===0?0:1],.58,.15)
  if(s===2||s===6){note(c[2],.23,.066);note(c[3],.22,.055)}
- if(i%128<64)note(lead[bar][s],.39,.11)
- else if(s%2===1)note(c[(s+1)/2%4]+12,.35,.075,'sine')
+ if(i%128<64)note(lead[bar][s],.47,.18)
+ else if(s%2===1)note(c[(s+1)/2%4]+12,.42,.125,'sine')
  next+=s%2===0?.178:.119;i++
  }
  }
  schedule();musicLoop=setInterval(schedule,55)
- }catch{musicStop()}
+ }catch{musicStop()}finally{displayMusic()}
 }
 function showValences(c,ok){
  const box=document.createElement('dialog'),divisor=c.z/c.x,reduce=divisor>1,ones=c.x===1||c.y===1
@@ -751,14 +785,22 @@ react(ok,gain)
 }
 let audio,on=true
 function unlock(){
- if(!on)return
- try{audio ||= new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch{}
+ try{
+ if(!audio||audio.state==='closed')audio=new (window.AudioContext||window.webkitAudioContext)()
+ if(audio.state!=='running')audio.resume().then(displayMusic).catch(displayMusic)
+ }catch{}
 }
-document.addEventListener('click',unlock,true)
-document.addEventListener('keydown',unlock,true)
+function wake(e){
+ if(e?.target===listen)return
+ if(!musicLoop&&!app.querySelector('.stage'))musicStart()
+ else if(audio?.state!=='running')unlock()
+}
+for(const type of ['pointerdown','touchend','click','keydown'])document.addEventListener(type,wake,true)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})
+window.addEventListener('pageshow',wake)
 function toggleSound(){
  on=!on;document.querySelector('#sound').classList.toggle('muted',!on);document.querySelector('#sound').textContent=on?'FX activos':'FX apagados'
- if(!on&&audio){audio.close();audio=null}
+ 
  if(on)tune([72,76])
 }
 function tune(notes,step=.115){
@@ -775,18 +817,65 @@ function tune(notes,step=.115){
  }
  })
 }
+const memoryRanks=new Map()
+function readScores(){
+ const k='quimipop.rank.'+key
+ try{
+ const list=JSON.parse(localStorage.getItem(k)||'[]')
+ if(Array.isArray(list)&&!memoryRanks.has(k))return list.filter(r=>r&&/^[A-ZÑÁÉÍÓÚÜ]{1,3}$/.test(r.name)&&Number.isInteger(r.points)&&Number.isInteger(r.hits)).slice(0,10)
+ }catch{}
+ return memoryRanks.get(k)||[]
+}
+function ranking(position=0,persistent=true){
+ const rows=readScores(),pane=document.createElement('dialog')
+ pane.className='scores'
+ const mode=[config[0]?'Stock':'Prefijos',...config.slice(1,4).map((v,i)=>groups[i+1][v+1])].join(' · ')
+ pane.innerHTML=`<h2>★ TOP 10</h2><p>${mode}</p><table><thead><tr><th>Puesto</th><th>Iniciales</th><th>Aciertos</th><th>Puntos</th></tr></thead><tbody></tbody></table><p id="where"></p><button>Volver</button>`
+ const body=pane.querySelector('tbody')
+ rows.forEach((r,i)=>{
+ const tr=body.insertRow()
+ if(position===i+1)tr.className='mine'
+ ;[i+1,r.name,r.hits+'/10',r.points].forEach(value=>tr.insertCell().textContent=value)
+ })
+ pane.querySelector('#where').textContent=(!rows.length?'Aún no hay partidas. ':position>10?'Esta vez te has quedado fuera del top 10. ':position?'¡Puesto '+position+'! ':'')+(persistent?'Ranking local de este navegador.':'Solo se conservará mientras la página siga abierta.')
+ pane.querySelector('button').onclick=()=>pane.close()
+ pane.onclose=()=>pane.remove()
+ document.body.append(pane);pane.showModal()
+}
+function initials(hits){
+ const form=document.createElement('form')
+ form.className='initials'
+ form.innerHTML='<label for="tag">Tus iniciales para el ranking</label><div><input id="tag" placeholder="ABC" maxlength="3" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Guardar</button></div>'
+ app.querySelector('.stage').append(form)
+ const field=form.querySelector('input')
+ field.oninput=()=>{field.value=field.value.toUpperCase().replace(/[^A-ZÑÁÉÍÓÚÜ]/g,'').slice(0,3)}
+ form.onsubmit=e=>{
+ e.preventDefault();field.oninput()
+ if(!field.value||!form.isConnected)return
+ const row={name:field.value,points:score,hits}
+ const scores=[...readScores(),row].sort((a,b)=>b.points-a.points||b.hits-a.hits)
+ const position=scores.indexOf(row)+1,k='quimipop.rank.'+key
+ let saved=true
+ try{localStorage.setItem(k,JSON.stringify(scores.slice(0,10)));memoryRanks.delete(k)}
+ catch{saved=false;memoryRanks.set(k,scores.slice(0,10))}
+ field.blur();form.remove()
+ ranking(position,saved)
+ }
+ if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true})
+}
 function finish(){
 musicStop()
 clearClock()
 let errors=history.filter(h=>!h.ok)
 let high=!review&&score>record
-if(high){try{localStorage.setItem(key,score)}catch{}best.textContent='★ Récord '+score+' pts'}
+if(high){record=score;try{localStorage.setItem(key,score)}catch{}best.textContent='★ Récord '+score+' pts'}
 let hits=deck.length-errors.length,win=hits*2>=deck.length,perfect=hits===deck.length&&!review
 if(!config[4])tune(perfect?[60,64,67,72,76,79,84,0,79,84,88,91]:win?[60,64,67,72,0,67,72,76,79]:[64,63,60,0,55,54,49,43],win?.11:.165)
 let sprite=config[4]?'':toon(win?3:0)
 let fx=config[4]?'':Array.from({length:win?48:30},(_,i)=>`<i style="--x:${i%2?Math.random()*14:83+Math.random()*17}%;--col:${['#ffdc50','#ff7b99','#56edd2','#81adfe'][i%4]};--dur:${(win?2:1)+Math.random()}s;--delay:-${Math.random()*3}s"></i>`).join('')
 app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}${missed?'<div><b>¡Tiempo agotado!</b></div>':''}<h2>${perfect?'¡PLENO! ¡VAYA CRACK!':win?'¡VICTORIA!':'¡A POR OTRA!'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}${missed?' · Sin responder '+missed:''}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¿Echamos la revancha?'}</small></div>`+(errors.length?'<div class="reviewList">'+errors.map(({q:{c},blank})=>'<p><b>'+(blank?'· ':'')+fmt(c.f)+'</b>'+c.names[config[0]]+'</p>').join('')+'</div><button class="go" onclick="start(true)">Repasar pendientes</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
 app.classList.toggle('end',!!errors.length)
+if(!review)initials(hits)
 window.scrollTo(0,0)
 }
 const main=document.querySelector('main')
