@@ -401,6 +401,39 @@ body:has(.hud) #leaders{display:none}
 .scores .mine{background:#56e8c3;color:#170636}
 .scores p{font-size:min(2.8vh,4vw);margin:1vh 0}
 @media(max-width:600px){header>span:first-child{display:none}header{justify-content:space-between}header #leaders{padding:5px 8px}header #sound{padding:5px 6px;font-size:12px}}
+
+.curtain .pop{height:48vh;width:min(70vw,55vh)}
+.curtain .caption{font-size:min(11vw,10vh);color:#fff3a2;line-height:1.13;text-shadow:0 .06em #240a33,.04em .09em #df461b}
+.curtain.miss .caption{color:white;text-shadow:0 .06em #260129,.04em .09em #70001e}
+.curtain.perfectEnd .pop{margin-top:9vh;height:40vh}
+.curtain .pop svg.prize{width:37%;height:28%;inset:-15% auto auto 31%;transform:rotate(-8deg)}
+.shower{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.shower i{position:absolute;top:-35px;left:var(--x);height:22px;width:11px;background:var(--col);animation:party var(--dur) linear var(--delay) infinite}
+.miss .shower i{height:38px;width:4px;background:#ffdedc99;animation-name:drizzle}
+@keyframes party{to{transform:translate(24px,110vh) rotate(630deg)}}
+@keyframes drizzle{to{transform:translate(-80px,120vh) skew(-12deg)}}
+.still .response *{animation:none!important}
+.response.study .pop{animation:markIn .38s ease-out both}
+@keyframes markIn{0%{transform:scale(.3) rotate(-12deg)}70%{transform:scale(1.09) rotate(3deg)}100%{transform:none}}
+.fast{font:bold min(4vw,3vh) Arial;background:#1a1038;padding:.25em .9em;border-radius:20px;z-index:1}
+.response.hit .pop{height:52vh}
+.response.study.hit .pop{height:48vh}
+.response.study.hit em{font-size:min(43vw,44vh)}
+.stage .mixer{margin:12px auto 0}
+.stage .mixer input{width:min(25vw,145px)}
+.errorNav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
+.errorNav button{padding:1px 14px;font-size:23px}
+@media(max-width:500px){.hud+.track+.row small,.track+.row small{font-size:12px}.stage #listen{font-size:11px}}
+@media(max-width:850px){
+body:has(.hud) header #sound{font-size:0;width:38px;height:32px;padding:0}
+body:has(.hud) header #sound:before{content:'FX';font:bold 12px Arial}
+body:has(.hud) header #sound.muted:before{content:'×'}
+#clock{margin-right:44px}
+.hud{gap:1.6vw}
+.hud b,.hud small{white-space:nowrap;font-size:clamp(11px,3.35vw,18px)}
+.hud button.mini{padding:5px 7px;font-size:13px}
+}
+@media(min-width:851px){#clock{margin-right:clamp(115px,11vw,165px)}}
 </style>
 <main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">FX activos</button><button id="leaders" onclick="ranking()">★ Ranking</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <button class="mini" id="motion" aria-pressed="true" onclick="toggleMotion()">Animación ON</button></footer></main>
 <script>
@@ -472,7 +505,8 @@ bank.push({a,b,x,y,z,v:+v,f:a+(x===1?'':x)+b+(y===1?'':y),names:[name,anion+' de
 }}
 const fmt=s=>s.replace(/[0-9]/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let config=[0,2,0,0,0],deck,history,streak,score,current,locked,review,key,record
+let endless=false,pool=[],questionStart=0,correctCount=0,roundEnded=false,endingTheme=false
+let config=[0,2,0,2,0],deck,history,streak,score,current,locked,review,key,record
 const groups=[['Nomenclatura','Prefijos<small>Tricloruro de hierro</small>','Stock<small>Cloruro de hierro(III)</small>'],['¿Qué quieres escribir?','Fórmulas','Nombres','Ambos'],['Cómo jugar','4 opciones','Escribir'],['Tiempo por partida','Sin límite','30 s','1 min','2 min'],['Al responder','Con el lince','Estudio · OK / ✕']]
 let limit,remaining,deadline,interval,missed
 function clearClock(){clearInterval(interval);interval=null}
@@ -487,15 +521,14 @@ function tick(){
  remaining=Math.max(0,deadline-performance.now())
  if(remaining>0)return drawClock(remaining)
  clearClock();locked=true
- missed=deck.length-history.length
- for(let q of deck.slice(history.length))history.push({q,ok:false,blank:true})
+ missed=1;deck.length=history.length
  finish()
 }
 function runClock(){
  if(!limit)return
  document.querySelector('.track').insertAdjacentHTML('beforebegin','<div id="clock" role="timer" aria-label="Tiempo restante"><span></span><i><em></em></i></div>')
  drawClock(remaining)
- deadline=performance.now()+remaining
+ deadline=questionStart+remaining
  interval=setInterval(tick,60)
 }
 function home(){
@@ -503,31 +536,40 @@ musicStart()
 stopGag?.()
 app.className=""
 clearClock()
-key='qp1'+config.slice(0,3).join('')+(config[3]?'-'+config[3]:'');record=0;try{record=Number(localStorage.getItem(key))||0}catch{}
+key='qp16-'+config.slice(0,3).join('')+(config[3]?'-'+config[3]:'');record=0;try{record=Number(localStorage.getItem(key))||0}catch{}
 best.textContent='★ Récord '+record+' pts'
-app.innerHTML=`<div class="hero"><div><h1>Quimi<span>Pop</span></h1><br><small>FORMULACIÓN BINARIA</small></div>${mascot}</div>`+groups.map(([title,...opts],i)=>`<div class="label">${title}</div><div class="row">${opts.map((o,j)=>`<button aria-pressed="${config[i]===j}" onclick="config[${i}]=${j};home()">${o}</button>`).join('')}</div>`).join('')+'<button class="go" onclick="start()">Jugar →</button><p class="center sub">10 retos · Ganas con 5 aciertos</p>'
+app.innerHTML=`<div class="hero"><div><h1>Quimi<span>Pop</span></h1><br><small>FORMULACIÓN BINARIA</small></div>${mascot}</div>`+groups.map(([title,...opts],i)=>`<div class="label">${title}</div><div class="row">${opts.map((o,j)=>`<button aria-pressed="${config[i]===j}" onclick="config[${i}]=${j};home()">${o}</button>`).join('')}</div>`).join('')+'<button class="go" onclick="start()">Jugar →</button><p class="center sub">'+(config[3]?'Preguntas ilimitadas · Ganas con un 50 % de aciertos':'10 retos · Ganas con 5 aciertos')+'<br>100 por acierto · Hasta +100 por rapidez y +50 por racha</p>'
 app.insertBefore(mixer,app.querySelector('.go'))
 }
 function start(retry=false){
+if(endingTheme){musicStop();endingTheme=false}
 musicStart()
+roundEnded=false;correctCount=0;pool=[]
 clearClock()
-limit=remaining=([0,30,60,120][config[3]]||0)*1000
+limit=remaining=retry?0:([0,30,60,120][config[3]]||0)*1000
 missed=0
-review=retry
-deck=retry?history.filter(h=>!h.ok).map(h=>h.q):shuffle(bank).slice(0,10).map((c,i)=>({c,formula:config[1]===2?i%2===0:!config[1]}))
+review=retry;endless=!!limit&&!review
+deck=endless?[]:retry?history.filter(h=>!h.ok).map(h=>h.q):shuffle(bank).slice(0,10).map((c,i)=>({c,formula:config[1]===2?i%2===0:!config[1]}))
 history=[];streak=score=0;play()
 }
 function answer(c){return current.formula?c.f:c.names[config[0]]}
 function play(){
 app.className=""
 stopGag?.()
+if(endless&&deck.length===history.length){
+ if(!pool.length){
+ pool=shuffle(bank)
+ if(pool[pool.length-1]===deck[deck.length-1]?.c)pool.unshift(pool.pop())
+ }
+ deck.push({c:pool.pop(),formula:config[1]===2?history.length%2===0:!config[1]})
+}
 locked=false;current=deck[history.length];if(!current)return finish()
 let {c,formula}=current,name=c.names[config[0]]
 app.innerHTML=`<div class="row hud"><div><button class="mini" onclick="home()">‹ Salir</button></div><small>Racha ×${streak}</small><b>★ ${score} pts</b></div>
-<div class="track">${deck.map((_,i)=>'<i class="'+(history[i]?(history[i].ok?'ok':'bad'):i===history.length?'now':'')+'"></i>').join('')}</div>
-<div class="row"><small>${review?'Repaso':'Reto'} ${history.length+1} / ${deck.length}</small><small>${config[0]?'Stock · N.º de oxidación':'Prefijos'}</small></div>
+<div class="track">${deck.slice(Math.max(0,history.length-11),history.length+12).map((_,j)=>{let i=Math.max(0,history.length-11)+j;return '<i class="'+(history[i]?(history[i].ok?'ok':'bad'):i===history.length?'now':'')+'"></i>'}).join('')}</div>
+<div class="row"><small>${review?'Repaso':'Reto'} ${history.length+1}${endless?' · ✓ '+correctCount:' / '+deck.length}</small><small>${config[0]?'Stock · N.º de oxidación':'Prefijos'}</small></div>
 <div class="prompt"><small>${formula?'¿CUÁL ES SU FÓRMULA?':'¿CÓMO SE LLAMA?'}</small><h2 class="${formula?'':'formula'}">${formula?name:fmt(c.f)}</h2></div><div id="entry"></div><div aria-live="polite" id="feedback"></div>`
-app.append(mixer);window.scrollTo(0,0);runClock()
+app.append(mixer);window.scrollTo(0,0)
 let entry=document.querySelector('#entry')
 if(config[2]){
 entry.innerHTML=`<form><input aria-label="Respuesta" placeholder="${formula?'Escribe la fórmula':'Escribe el nombre'}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" required><p class="sub">${formula?'Usa números normales y respeta las mayúsculas. Ej. CaCl2':config[0]?'Pon el número romano entre paréntesis. Ej. (II)':'Usa los prefijos mono-, di-, tri-…'}</p><button class="go">Comprobar</button></form>`
@@ -541,7 +583,9 @@ for(let d of shuffle([c,...pool.slice(0,3)])){
 let btn=document.createElement('button');if(formula)btn.className='formula'
 btn.textContent=fmt(answer(d));btn.onclick=()=>check(answer(d),btn);entry.append(btn)
 }
-}}
+}
+questionStart=performance.now();runClock()
+}
 function norm(s){s=s.normalize('NFKC').trim();return current.formula?s:s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').replace(/ *\( */g,'(').replace(/ *\)/g,')')}
 document.addEventListener('keydown',e=>{
  if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
@@ -626,7 +670,10 @@ function musicStart(){
  musicCtx=audio
  musicCtx.onstatechange=displayMusic
  bgm=musicCtx.createGain();bgm.gain.value=0;bgm.connect(musicCtx.destination);duck(false)
- let next=musicCtx.currentTime+.04,i=0
+ const activeBus=bgm;let next=musicCtx.currentTime+.04,i=0
+ const outro=endingTheme
+ const cadences=[[53,60,69,72],[52,59,67,71],[50,57,65,69],[48,55,64,67],[45,52,60,67],[50,57,65,69],[43,50,59,65],[48,55,64,71]]
+ const melody=[[81,0,79,76,0,72,76,0],[79,0,76,0,74,0,71,0],[77,0,74,72,0,69,72,0],[76,0,0,0,67,0,0,0],[72,76,79,0,81,0,76,0],[77,0,81,0,74,0,0,0],[71,74,77,0,79,0,74,71],[72,0,0,0,0,0,0,0]]
  const chords=[[48,55,64,69],[45,52,60,67],[50,57,65,72],[43,50,59,65],[48,55,64,71],[41,48,57,64],[50,57,60,65],[43,50,59,65]]
  const lead=[[76,0,79,81,0,79,76,0],[72,0,76,0,74,0,0,0],[74,77,0,81,0,77,74,0],[71,0,74,0,0,0,0,0],[79,0,76,79,83,0,81,79],[76,0,72,0,69,0,0,0],[74,0,77,81,0,79,77,0],[74,0,71,0,72,0,0,0]]
  function note(p,d,v,wave='triangle'){
@@ -636,10 +683,17 @@ function musicStart(){
  g.gain.setValueAtTime(0,next);g.gain.linearRampToValueAtTime(v,next+.012);g.gain.exponentialRampToValueAtTime(.0001,next+d)
  o.connect(g);g.connect(bgm);o.start(next);o.stop(next+d+.01)
  }
- function schedule(){
+ function schedule(){if(!bgm||bgm!==activeBus)return
  if(next<musicCtx.currentTime)next=musicCtx.currentTime+.02
  while(next<musicCtx.currentTime+.12){
  const bar=Math.floor(i/8)%8,s=i%8,c=chords[bar]
+ if(outro){
+ const chord=cadences[bar],pitch=melody[bar][s]
+ if(!s||s===4)note(chord[s?1:0],.78,.16,'sine')
+ if(s%2)note(chord[1+(s%3)],.55,.085)
+ if(pitch){note(pitch,.72,.16,'sine');note(pitch+12,.28,.036)}
+ next+=.205;i++;continue
+ }
  if(s===0||s===4)note(c[s===0?0:1],.58,.15)
  if(s===2||s===6){note(c[2],.23,.066);note(c[3],.22,.055)}
  if(i%128<64)note(lead[bar][s],.47,.18)
@@ -724,15 +778,16 @@ function showValences(c,ok){
  seek.oninput=()=>{pause();elapsed=+seek.value;draw(elapsed)}
  duck(true);playFrame()
 }
-function react(ok,gain){
+function react(ok,gain,speed){
  stopGag?.()
  const study=!!config[4],duration=study?(ok?900:1600):2650
  const layer=document.createElement('dialog'),c=current.c
  layer.className='response '+(ok?'hit':'miss')+(study?' study':'')
  const explain=config[0]&&current.formula
  layer.innerHTML=`<div class="target"></div><section>
- <div class="caption">${ok?'¡ACIERTO! +'+gain:'¡FALLO!'}</div>
+ <div class="caption">${ok?'¡ACIERTO!':'¡FALLO!'}</div>
  <div class="pop">${study?(ok?'<em>OK</em>':'<svg viewBox="0 0 200 200" aria-label="Incorrecto"><path fill="#ff244d" stroke="#8f0b2b" stroke-width="5" d="M8 34L49 6 101 70 159 3 194 43 133 99 196 161 151 194 98 133 40 197 6 152 67 97Z"/></svg>'):toon(ok?3:0)}</div>
+ ${ok?'<div class="fast">+'+gain+' pts · Rapidez +'+speed+'</div>':''}
  <strong>${explain?c.names[1]:fmt(c.f)+' · '+c.names[config[0]]}</strong>
  <div class="controls"><button id="pause">Pausa</button><button id="next">${explain?'Ver cruce':'Seguir'} ›</button></div></section>`
  document.body.append(layer);layer.showModal()
@@ -774,14 +829,17 @@ if(limit){
 locked=true
 let {c,formula}=current,target=answer(c),ok=norm(value)===norm(target)
 if(!formula&&!config[0]&&c.y===1&&c.b!=='O')ok ||= norm(value)===norm('mono'+target)
-let gain=ok?100+Math.min(streak,5)*10:0
+const seconds=Math.max(0,(performance.now()-questionStart)/1000)
+const speed=ok?Math.max(0,100-Math.round(seconds*10)):0
+let gain=ok?100+speed+Math.min(streak,5)*10:0
+if(ok)correctCount++
 score+=gain;streak=ok?streak+1:0;
 document.querySelector('#app .row small').textContent='Racha ×'+streak
 document.querySelector('#app .row b').textContent='★ '+score+' pts'
-document.querySelectorAll('.track i')[history.length].className=ok?'ok':'bad';history.push({q:current,ok})
+document.querySelector('.track i.now').className=ok?'ok':'bad';history.push({q:current,ok,gain,speed})
 document.querySelectorAll('#entry button,#entry input').forEach(b=>{b.disabled=true;if(b.textContent===fmt(target))b.classList.add('yes')})
 el.classList.add(ok?'yes':'no')
-react(ok,gain)
+react(ok,gain,speed)
 }
 let audio,on=true
 function unlock(){
@@ -791,6 +849,7 @@ function unlock(){
  }catch{}
 }
 function wake(e){
+ if(document.querySelector(".curtain"))return
  if(e?.target===listen)return
  if(!musicLoop&&!app.querySelector('.stage'))musicStart()
  else if(audio?.state!=='running')unlock()
@@ -835,7 +894,7 @@ function ranking(position=0,persistent=true){
  rows.forEach((r,i)=>{
  const tr=body.insertRow()
  if(position===i+1)tr.className='mine'
- ;[i+1,r.name,r.hits+'/10',r.points].forEach(value=>tr.insertCell().textContent=value)
+ ;[i+1,r.name,r.hits+'/'+r.total,r.points].forEach(value=>tr.insertCell().textContent=value)
  })
  pane.querySelector('#where').textContent=(!rows.length?'Aún no hay partidas. ':position>10?'Esta vez te has quedado fuera del top 10. ':position?'¡Puesto '+position+'! ':'')+(persistent?'Ranking local de este navegador.':'Solo se conservará mientras la página siga abierta.')
  pane.querySelector('button').onclick=()=>pane.close()
@@ -852,7 +911,7 @@ function initials(hits){
  form.onsubmit=e=>{
  e.preventDefault();field.oninput()
  if(!field.value||!form.isConnected)return
- const row={name:field.value,points:score,hits}
+ const row={name:field.value,points:score,hits,total:history.length}
  const scores=[...readScores(),row].sort((a,b)=>b.points-a.points||b.hits-a.hits)
  const position=scores.indexOf(row)+1,k='quimipop.rank.'+key
  let saved=true
@@ -863,20 +922,75 @@ function initials(hits){
  }
  if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true})
 }
+function finale(win,perfect,hits,fx,after){
+ const panel=document.createElement('dialog')
+ panel.className='response curtain '+(win?'hit':'miss')+(perfect?' perfectEnd':'')
+ const title=perfect?'¡PLENO!':win?'¡VICTORIA!':'GAME OVER'
+ const crown='<svg class="prize" viewBox="0 0 160 85" aria-hidden="true"><path fill="#ffdb21" stroke="#291145" stroke-width="7" stroke-linejoin="round" d="M22 76L6 10 50 39 80 4 110 39 154 10 138 76Z"/><path fill="#ff4079" stroke="#321638" stroke-width="4" d="M80 31L94 48 80 63 66 48Z"/></svg>'
+ panel.innerHTML=`<div class="target"></div><div class="shower">${fx}</div><section>
+ <div class="caption">${title}</div>
+ <div class="pop">${toon(win?3:0)}${perfect?crown:''}</div>
+ <strong>${missed?'¡Tiempo agotado! · ':''}${deck.length?hits+'/'+deck.length:'Sin respuestas'} · ${score} pts</strong>
+ <div class="controls"><button id="proceed">${review?'Ver resumen':'Ir al ranking'} ›</button></div></section>`
+ document.body.append(panel);panel.showModal()
+ const ring=panel.querySelector('.target'),actor=panel.querySelector('.pop'),label=panel.querySelector('.caption')
+ let frame,started=performance.now(),length=animate?3300:1350
+ function paint(now){
+ const t=now-started,p=Math.min(1,t/510),u=Math.max(0,Math.min(1,(t-600)/490))
+ const scale=t<510 ? .008+1.14*(1-(1-p)**3):t<810?1+.148*Math.cos((t-510)*.023)*(810-t)/300:1
+ ring.style.transform='translate(-50%,-50%) scale('+scale+')'
+ let beat=x=>Math.exp(-((t-x)**2)/7200)
+ let thump=beat(1520)+beat(2260)
+ let z=(1-(1-u)**3)*(1+thump*.13)
+ let turn=(1-u)*(win?-360:305)+(win?Math.sin(t*.008)*5:Math.sin(t*.049)*4)
+ const y=win?-Math.abs(Math.sin(t*.005))*4:Math.min(1,Math.max(0,(t-2040)/860))*10
+ actor.style.transform='translateY('+y+'%) rotate('+turn+'deg) scale('+z+')'
+ label.style.transform='scale('+Math.min(1,t/360)*(1+thump*.09)+') rotate(-3deg)'
+ if(t>3050)panel.style.clipPath='circle('+Math.max(0,(3300-t)*.31)+'vmax at 50% 46%)'
+ frame=requestAnimationFrame(paint)
+ }
+ if(animate)paint(started)
+ const timer=setTimeout(done,length)
+ function close(){cancelAnimationFrame(frame);clearTimeout(timer);panel.close();panel.remove();stopGag=null}
+ function done(){if(!panel.open)return;close();after()}
+ stopGag=close;panel.onclick=done;panel.oncancel=e=>{e.preventDefault();done()}
+}
+
 function finish(){
+if(roundEnded)return;roundEnded=true
+locked=true
 musicStop()
 clearClock()
 let errors=history.filter(h=>!h.ok)
 let high=!review&&score>record
 if(high){record=score;try{localStorage.setItem(key,score)}catch{}best.textContent='★ Récord '+score+' pts'}
-let hits=deck.length-errors.length,win=hits*2>=deck.length,perfect=hits===deck.length&&!review
-if(!config[4])tune(perfect?[60,64,67,72,76,79,84,0,79,84,88,91]:win?[60,64,67,72,0,67,72,76,79]:[64,63,60,0,55,54,49,43],win?.11:.165)
+let hits=deck.length-errors.length,win=hits>0&&hits*2>=deck.length,perfect=win&&hits===deck.length&&!review
+tune(perfect?[60,64,67,72,76,79,84,0,79,84,88,91]:win?[60,64,67,72,0,67,72,76,79]:[64,63,60,0,55,54,49,43],win?.11:.165)
 let sprite=config[4]?'':toon(win?3:0)
-let fx=config[4]?'':Array.from({length:win?48:30},(_,i)=>`<i style="--x:${i%2?Math.random()*14:83+Math.random()*17}%;--col:${['#ffdc50','#ff7b99','#56edd2','#81adfe'][i%4]};--dur:${(win?2:1)+Math.random()}s;--delay:-${Math.random()*3}s"></i>`).join('')
-app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}${missed?'<div><b>¡Tiempo agotado!</b></div>':''}<h2>${perfect?'¡PLENO! ¡VAYA CRACK!':win?'¡VICTORIA!':'¡A POR OTRA!'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}${missed?' · Sin responder '+missed:''}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¿Echamos la revancha?'}</small></div>`+(errors.length?'<div class="reviewList">'+errors.map(({q:{c},blank})=>'<p><b>'+(blank?'· ':'')+fmt(c.f)+'</b>'+c.names[config[0]]+'</p>').join('')+'</div><button class="go" onclick="start(true)">Repasar pendientes</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
+let fx=Array.from({length:win?48:30},(_,i)=>`<i style="--x:${i%2?Math.random()*14:83+Math.random()*17}%;--col:${['#ffdc50','#ff7b99','#56edd2','#81adfe'][i%4]};--dur:${(win?2:1)+Math.random()}s;--delay:-${Math.random()*3}s"></i>`).join('')
+finale(win,perfect,hits,fx,()=>{
+endingTheme=true;musicStart()
+if(config[4])fx=''
+app.innerHTML=`<div class="center stage ${perfect?'perfect':win?'':'loss'}">${fx}${sprite}${missed?'<div><b>¡Tiempo agotado!</b></div>':''}<h2>${perfect?'¡PLENO! ¡VAYA CRACK!':win?'¡VICTORIA!':'¡A POR OTRA!'}</h2><div class="score">${score} pts</div><p>${hits} aciertos de ${deck.length}</p><small>${win?(high?'★ ¡Nuevo récord! ★':'¡Buen trabajo!'):'¿Echamos la revancha?'}</small></div>`+(errors.length?'<div class="reviewList">'+errors.map(({q:{c},blank})=>'<p><b>'+(blank?'· ':'')+fmt(c.f)+'</b>'+c.names[config[0]]+'</p>').join('')+'</div><button class="go" onclick="start(true)">Repasar pendientes</button>':'')+'<div class="row" style="margin-top:24px"><button onclick="home()">Menú</button><button class="yes" onclick="start()">Otra partida</button></div>'
 app.classList.toggle('end',!!errors.length)
+if(errors.length>6){
+ const list=app.querySelector('.reviewList'),rows=[...list.children],pages=Math.ceil(rows.length/6)
+ let page=0
+ const nav=document.createElement('div')
+ nav.className='errorNav'
+ nav.innerHTML='<button>‹</button><small></small><button>›</button>'
+ function render(){
+ list.replaceChildren(...rows.slice(page*6,page*6+6),nav)
+ nav.querySelector('small').textContent='Fallos · '+(page+1)+' / '+pages
+ }
+ nav.firstChild.onclick=()=>{page=(page+pages-1)%pages;render()}
+ nav.lastChild.onclick=()=>{page=(page+1)%pages;render()}
+ render()
+}
 if(!review)initials(hits)
+app.querySelector('.stage').append(mixer)
 window.scrollTo(0,0)
+})
 }
 const main=document.querySelector('main')
 function fit(){
