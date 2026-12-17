@@ -434,6 +434,41 @@ body:has(.hud) header #sound.muted:before{content:'×'}
 .hud button.mini{padding:5px 7px;font-size:13px}
 }
 @media(min-width:851px){#clock{margin-right:clamp(115px,11vw,165px)}}
+article button.learnOpen{width:100%;background:#48ffcf;font-size:clamp(20px,2.1vw,36px);transform:rotate(-1deg);box-shadow:0 6px #16082e,inset 0 -4px #15bdad}
+.lesson{background:radial-gradient(ellipse at center,#5233a6 0%,#27165e 60%,#110f32)}
+.lesson section{gap:1.45vh;padding:1.4vh 1vw}
+.learnTop{display:grid;gap:1vh;width:min(93vw,900px)}
+.learnRow{display:flex;justify-content:center;gap:1vw}
+.learnRow button,.lesson select,.lesson .hint{border:2px solid #9375dc;background:#241348;color:white;font:700 min(3.55vw,2.55vh) Arial;border-radius:20px;padding:1vh 1vw;box-shadow:none}
+.learnRow button{flex:1}
+.learnRow button[aria-pressed=true]{background:#55ffcc;color:#1c0c36;border-color:#161038}
+.learnRow button[data-act=flip]{background:#ffdf29;color:#201143;border-color:#180d30;flex:1.6}
+.lesson select{width:100%;text-align:center;cursor:pointer;background:#20133e}
+.lesson .board{max-height:53vh;width:min(99vw,106vh)}
+.lesson .vcue{font-size:min(4.5vw,3.8vh);text-shadow:1px 3px #1e0e35}
+.lesson .vbuttons{gap:1vw}
+.lesson .vbuttons button{font-size:min(3.65vw,2.7vh);padding:1.2vh 2vw}
+.lesson .vbuttons #flipBack{background:#65f9dc}
+.lesson .resultNote{font:bold min(4vw,2.8vh) Arial;color:#ffdd38}
+.lesson.quiz h2{color:#fff;text-align:center;text-shadow:0 4px #170e35;font-size:min(6.6vw,8vh);margin:1vh auto}
+.quizAnswers{display:grid;width:min(94vw,1100px);grid-template-columns:1fr 1fr;gap:2vh 1vw}
+.quizAnswers button{min-height:14vh;background:#49eafa;color:#151334;font-size:min(4.3vw,4.7vh);border-radius:26px;overflow-wrap:anywhere;line-height:1.1}
+.quizAnswers button:nth-child(2){background:#ffde2a}.quizAnswers button:nth-child(3){background:#ff81ba}.quizAnswers button:nth-child(4){background:#b4ff55}
+.lesson.quiz .vcue{margin-top:3vh}
+@media(max-width:800px) and (orientation:portrait){
+article .hero{flex-wrap:wrap;gap:6px 6vw}article .hero button.learnOpen{font-size:18px;margin-top:6px}
+article:has(.hero)>button.learnOpen{display:block;font-size:18px;margin:10px auto}
+.lesson section{gap:2.6vh}
+}
+@media(orientation:landscape) and (max-height:530px){.lesson section{gap:.9vh}.lesson .board{max-height:46vh}.learnTop{display:flex;justify-content:center;gap:1vw;width:96vw}.learnRow{flex:auto}.lesson select{width:27vw}.learnRow button,.lesson select,.lesson .hint{font-size:3.1vh;padding:1vh .3vw}.lesson .vbuttons button{font-size:3.4vh}.quizAnswers button{padding:1vh}}
+@media(min-width:801px){article:has(.hero) .hero{grid-row:1/14}}
+@media(max-width:600px){
+.lesson .vbuttons{display:grid;grid-template-columns:1fr 1fr;width:90vw;gap:10px}
+.lesson .vbuttons button{padding:9px 3px;font-size:15px}
+.lesson section{gap:2vh}.lesson .board{max-height:37vh}
+.learnRow button[data-act=flip]{font-size:3.2vw;flex:1.9}
+}
+@media(max-height:560px) and (orientation:portrait){.lesson .board{max-height:31vh}.lesson section{gap:1vh}}
 </style>
 <main><header><span>✦ QuimiPop</span><button id="sound" class="mini" onclick="toggleSound()">FX activos</button><button id="leaders" onclick="ranking()">★ Ranking</button><span id="best"></span></header><article id="app"></article><footer>IES Félix Rodríguez de la Fuente <button class="mini" id="motion" aria-pressed="true" onclick="toggleMotion()">Animación ON</button></footer></main>
 <script>
@@ -540,6 +575,9 @@ key='qp16-'+config.slice(0,3).join('')+(config[3]?'-'+config[3]:'');record=0;try
 best.textContent='★ Récord '+record+' pts'
 app.innerHTML=`<div class="hero"><div><h1>Quimi<span>Pop</span></h1><br><small>FORMULACIÓN BINARIA</small></div>${mascot}</div>`+groups.map(([title,...opts],i)=>`<div class="label">${title}</div><div class="row">${opts.map((o,j)=>`<button aria-pressed="${config[i]===j}" onclick="config[${i}]=${j};home()">${o}</button>`).join('')}</div>`).join('')+'<button class="go" onclick="start()">Jugar →</button><p class="center sub">'+(config[3]?'Preguntas ilimitadas · Ganas con un 50 % de aciertos':'10 retos · Ganas con 5 aciertos')+'<br>100 por acierto · Hasta +100 por rapidez y +50 por racha</p>'
 app.insertBefore(mixer,app.querySelector('.go'))
+const hero=app.querySelector('.hero')
+hero.insertAdjacentHTML('beforeend','<button class="learnOpen" onclick="learn()">✦ Aprender y practicar</button>')
+
 }
 function start(retry=false){
 if(endingTheme){musicStop();endingTheme=false}
@@ -704,9 +742,110 @@ function musicStart(){
  schedule();musicLoop=setInterval(schedule,55)
  }catch{musicStop()}finally{displayMusic()}
 }
-function showValences(c,ok){
+const examples=['Fe2O3','SnO2','Cu2O','FeCl3','N2O5','CO','CuCl','Mn2O7','PCl5','CO2','FeO','SF6']
+const lessons=[...bank].sort((a,b)=>(examples.includes(a.f)?examples.indexOf(a.f):999)-(examples.includes(b.f)?examples.indexOf(b.f):999))
+function learn(topic=1,reverse=false,i=0,practice=false,feedback=''){
+ stopGag?.()
+ const c=lessons[i],name=c.names[topic],formula=fmt(c.f),next=()=>learn(topic,reverse,(i+1)%lessons.length,practice)
+ const controls=`<div class="learnTop">
+ <div class="learnRow"><button data-act="exit">‹ Menú</button><button data-act="val" aria-pressed="${!!topic}">Valencias</button><button data-act="prefix" aria-pressed="${!topic}">Prefijos</button></div>
+ <div class="learnRow"><button data-act="view" aria-pressed="${!practice}">Aprender</button><button data-act="try" aria-pressed="${practice}">Practicar</button>
+ <button data-act="flip" title="Invertir sentido">${reverse?'Fórmula → Nombre':'Nombre → Fórmula'} ⇄</button></div>
+ ${!practice?`<select aria-label="Elegir ejemplo">${lessons.map((d,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1}. ${fmt(d.f)} · ${d.names[topic]}</option>`).join('')}</select>`:''}</div>`
+ function wire(box){
+ const events={exit:()=>stopGag?.(),val:()=>learn(1,reverse,i,practice),prefix:()=>learn(0,reverse,i,practice),flip:()=>learn(topic,!reverse,i,practice),view:()=>learn(topic,reverse,i),try:()=>learn(topic,reverse,practice?i:((i+1)%lessons.length),true)}
+ box.querySelectorAll('[data-act]').forEach(b=>b.onclick=events[b.dataset.act])
+ const select=box.querySelector('select')
+ if(select)select.onchange=()=>learn(topic,reverse,+select.value)
+ }
+ if(!practice||feedback){
+ showValences(c,null,{topic,reverse,controls,wire,next,feedback,back:()=>learn(topic,!reverse,i,practice,feedback)})
+ return
+ }
+ const box=document.createElement('dialog')
+ box.className='val lesson quiz'
+ box.innerHTML=`<section>${controls}<div class="vcue">${reverse?'Elige el nombre':'Elige la fórmula'}</div><h2>${reverse?formula:name}</h2><div class="quizAnswers"></div><button class="hint">Ver cómo se hace</button></section>`
+ document.body.append(box);box.showModal()
+ const close=()=>{box.close();box.remove();stopGag=null}
+ stopGag=close;box.oncancel=e=>{e.preventDefault();close()};wire(box)
+ const options=shuffle(bank.filter(d=>d!==c)).sort((a,b)=>Number(b.a===c.a)+Number(b.b===c.b)-Number(a.a===c.a)-Number(a.b===c.b))
+ for(const d of shuffle([c,...options.slice(0,3)])){
+ const b=document.createElement('button')
+ b.textContent=reverse?d.names[topic]:fmt(d.f)
+ b.onclick=()=>{tune(d===c?[76,83]:[53,46],.08);learn(topic,reverse,i,true,d===c?'✓ ¡Bien!':'✕ Fíjate en el recorrido')}
+ box.querySelector('.quizAnswers').append(b)
+ }
+ box.querySelector('.hint').onclick=()=>learn(topic,reverse,i,true,'Paso a paso')
+}
+function lessonDrawing(svg,c,reverse,stock,cue){
+ const ns='http://www.w3.org/2000/svg',pink='#ff97aa',cyan='#61f7ff',gold='#ffe346'
+ svg.replaceChildren()
+ svg.setAttribute('aria-label',fmt(c.f)+' · '+c.names[+stock])
+ function txt(value,color,size){
+ const el=document.createElementNS(ns,'text')
+ el.setAttribute('fill',color);el.setAttribute('font-size',size);el.textContent=value;svg.append(el);return el
+ }
+ function place(el,x,y,opacity=1,size){
+ el.setAttribute('x',x);el.setAttribute('y',y);el.style.opacity=opacity
+ if(size)el.setAttribute('font-size',size)
+ }
+ const clamp=x=>Math.min(1,Math.max(0,x)),mix=(x,y,p)=>x+(y-x)*p
+ const fn=reverse?128:330,ny=reverse?380:78
+ const ax=txt(c.a,cyan,116),bx=txt(c.b,pink,116)
+ const aw=ax.getComputedTextLength(),bw=bx.getComputedTextLength()
+ const posA=400-(bw+(c.x>1?45:0)+(c.y>1?45:0))/2,posB=posA+(aw+bw)/2+(c.x>1?45:0)
+ place(ax,posA,fn);place(bx,posB,fn)
+ const subA=posA+aw/2+21,subB=posB+bw/2+21
+ const letterB=c.y===1?(c.b==='O'?'mon':''):prefix[c.y],letterA=c.x===1?'':'di'
+ const parts=stock?[[neg[c.b][0],pink],[' de ','white'],[elements[c.a],cyan],['('+roman[c.v]+')',gold]]:
+ [[letterB,gold],[neg[c.b][0],pink],[' de ','white'],[letterA,gold],[elements[c.a],cyan]]
+ const words=parts.map(([v,color])=>txt(v,color,54))
+ const measure=()=>words.reduce((n,w)=>n+w.getComputedTextLength(),0)
+ const font=54*Math.min(1,756/measure())
+ words.forEach(w=>w.setAttribute('font-size',font))
+ let start=400-measure()/2
+ const centers=words.map(w=>{const width=w.getComputedTextLength(),x=start+width/2;place(w,x,ny);start+=width;return x})
+ const phase=(t,a,d)=>{let p=clamp((t-a)/d);return p*p*(3-2*p)}
+ if(stock){
+ const left=txt(c.x===1?'':c.x,cyan,62),right=txt(c.y===1?'':c.y,pink,62)
+ place(left,subA,fn+36);place(right,subB,fn+36)
+ const eq=txt('',gold,48),fly=txt('',gold,48)
+ return t=>{
+ const p=phase(t,3850,1280),answer=t>3000
+ eq.textContent=t<1600?c.b+'   →   −'+c.z:t<3000?c.y+' × (−'+c.z+') = −'+c.y*c.z:c.a+'   →   +'+(c.z*c.y)+' ÷ '+c.x+' = +'+c.v
+ place(eq,400,249,phase(t,120,360))
+ words.forEach((w,j)=>w.style.opacity=j===3?phase(t,5000,180):phase(t,2600,500))
+ fly.textContent=p<.48?'+'+c.v:roman[c.v]
+ place(fly,mix(400+eq.getComputedTextLength()/2-28,centers[3],p),mix(249,ny,p),answer?phase(t,3700,180)*(1-phase(t,4980,180)):0,48+12*Math.sin(Math.PI*p))
+ cue(t<1600?'El '+c.b+' tiene número de oxidación −'+c.z:t<3000?'Sumamos la parte negativa':t<3850?'Repartimos la carga positiva entre '+c.x+' '+(c.x===1?'átomo':'átomos')+' de '+c.a:t<5200?'Escribimos +'+c.v+' en números romanos':c.names[1])
+ }
+ }
+ const routes=[[0,letterB,c.y,c.b,subB,pink],[3,letterA,c.x,c.a,subA,cyan]].map(([j,label,n,sym,x,color])=>({j,label,n,sym,x,color,num:txt(n,color,64),flight:txt('',gold,62)}))
+ return t=>{
+ const currentRoute=routes[t<3100?0:1]
+ routes.forEach(({j,label,n,sym,x,color,num,flight},idx)=>{
+ const u=t-idx*2900,p=phase(u,950,1320),first=reverse?String(n):label||'1',last=reverse?label||'1':String(n)
+ const x0=label?centers[j]:centers[j+1],y0=label?ny:ny+(reverse?-68:70)
+ const a=reverse?p:1-p
+ const mid=4*a*(1-a)
+ const flyX=mix(x,x0,a)+(idx===0?1:-1)*mid*(reverse?55:175)
+ const flyY=mix(fn+38,y0,a)-(reverse?0:61)*mid
+ const shake=u>180&&u<950?Math.sin(u*.035)*5:0
+ const step=phase(u,180,270),end=phase(u,2150,180)
+ words[j].style.opacity=reverse?end:1-.8*step*(1-end)
+ words[j+1].style.opacity=!label?1-.38*Math.abs(shake/5):1
+ place(num,x,fn+38,n===1?0:reverse?1-.8*step*(1-end):end)
+ flight.textContent=p<.5?first:last
+ const alpha=step*(1-phase(u,2240,350))
+ place(flight,flyX+shake,flyY,alpha,mix(64,font,a)+24*Math.sin(Math.PI*p)+14*Math.exp(-((u-2190)**2)/8500))
+ })
+ const r=currentRoute
+ cue(t>=5550?(reverse?c.names[0]:'Fórmula final · '+fmt(c.f)):r.n===1?(r.label?'Mono- indica un átomo. El 1 se omite.':'Un átomo de '+r.sym+' · Sin prefijo y sin subíndice'):(reverse?r.n+' → '+r.label+'-':r.label+'- → '+r.n)+'   ·   '+r.n+' átomos de '+r.sym)
+ }
+}
+function showValences(c,ok,lesson=null){
  const box=document.createElement('dialog'),divisor=c.z/c.x,reduce=divisor>1,ones=c.x===1||c.y===1
- const reducedAt=reduce?6650:5400,cleanAt=reducedAt+(ones?1150:0),done=cleanAt+620,total=done+1550
+ const reducedAt=reduce?6650:5400,cleanAt=reducedAt+(ones?1150:0),done=cleanAt+620,total=lesson&&(!lesson.topic||lesson.reverse)?6900:done+1550
  box.className='val'
  box.innerHTML=`<section><div class="vtop"><b style="color:${ok?'#69ffbb':'#ff9b9b'}">${ok?'✓ Acierto':'✕ Fallo'}</b><span>Stock · Valencias</span></div>
  <svg viewBox="0 0 800 440" class="board" aria-label="Formación de ${c.names[1]}">
@@ -719,6 +858,14 @@ function showValences(c,ok){
  <div class="vcue" aria-live="polite"></div>
  <input aria-label="Posición de la animación" class="seek" type="range" min="0" max="${total}" value="0">
  <div class="vbuttons"><button id="again">↺ Repetir</button><button id="hold">Pausa</button><button id="skip">Seguir ›</button></div></section>`
+ if(lesson){
+ box.classList.add('lesson')
+ box.querySelector('.vtop').outerHTML=lesson.controls+(lesson.feedback?'<div class="resultNote">'+lesson.feedback+'</div>':'')
+ box.querySelector('#skip').textContent=lesson.feedback?'Otro reto ›':'Otro ejemplo ›'
+ box.querySelector('#skip').insertAdjacentHTML('beforebegin','<button id="flipBack">⇄ Invertir</button>')
+ box.querySelector('#flipBack').onclick=lesson.back
+ lesson.wire(box)
+ }
  document.body.append(box);box.showModal()
  const $=s=>box.querySelector(s),seek=$('.seek'),hold=$('#hold')
  const mix=(a,b,p)=>a+(b-a)*p,clamp=x=>Math.min(1,Math.max(0,x))
@@ -733,7 +880,9 @@ function showValences(c,ok){
  node.setAttribute('x',x);node.setAttribute('y',y);node.setAttribute('font-size',fs);node.style.opacity=opacity
  }
  let elapsed=0,base=performance.now(),paused=false,frame
+ const alternate=lesson&&(!lesson.topic||lesson.reverse)?lessonDrawing($('.board'),c,lesson.reverse,lesson.topic,text=>{if($('.vcue').textContent!==text)$('.vcue').textContent=text}):null
  function draw(t){
+ if(alternate){alternate(t);seek.value=t;return}
  const phase=(a,len)=>{const u=clamp((t-a)/len);return u*u*(3-2*u)}
  const b=phase(120,590),z=phase(810,490),a=phase(1490,620),r=phase(2220,820),cross=phase(3710,1220)
  const simplify=reduce?phase(6040,510):0,hide=ones?phase(reducedAt+550,440):0,join=phase(cleanAt,580)
@@ -764,15 +913,18 @@ function showValences(c,ok){
  function playFrame(){
  if(!box.open||paused)return
  elapsed=Math.min(total,performance.now()-base);draw(elapsed)
- if(elapsed>=total)return advance()
+ if(elapsed>=total){
+ if(!lesson)return advance()
+ pause();hold.textContent='Ver de nuevo';return
+ }
  frame=requestAnimationFrame(playFrame)
  }
  function pause(){paused=true;cancelAnimationFrame(frame);hold.textContent='Continuar'}
  function resume(){paused=false;base=performance.now()-elapsed;hold.textContent='Pausa';cancelAnimationFrame(frame);playFrame()}
  function close(){cancelAnimationFrame(frame);box.close();box.remove();stopGag=null;duck(false)}
- function advance(){if(box.open){close();play()}}
- stopGag=close;box.oncancel=e=>{e.preventDefault();advance()}
- hold.onclick=()=>paused?resume():pause()
+ function advance(){if(box.open){close();if(lesson)lesson.next();else play()}}
+ stopGag=close;box.oncancel=e=>{e.preventDefault();if(lesson)close();else advance()}
+ hold.onclick=()=>{if(elapsed>=total){elapsed=0;resume()}else if(paused)resume();else pause()}
  $('#again').onclick=()=>{elapsed=0;resume()}
  $('#skip').onclick=advance
  seek.oninput=()=>{pause();elapsed=+seek.value;draw(elapsed)}
