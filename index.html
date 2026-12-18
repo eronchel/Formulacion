@@ -518,8 +518,8 @@ function toon(n){
 }
 const mascot=toon(3)
 
-const elements={Fe:'hierro',Cu:'cobre',Sn:'estaño',Pb:'plomo',Ni:'níquel',Co:'cobalto',Cr:'cromo',Mn:'manganeso',Hg:'mercurio',Au:'oro',Pt:'platino',S:'azufre',N:'nitrógeno',C:'carbono',P:'fósforo',Ti:'titanio'}
-const neg={O:['óxido',2],Cl:['cloruro',1],F:['fluoruro',1],Br:['bromuro',1],I:['yoduro',1],S:['sulfuro',2]}
+const elements={Na:'sodio',Mg:'magnesio',Ca:'calcio',Al:'aluminio',Fe:'hierro',Cu:'cobre',Sn:'estaño',Pb:'plomo',Ni:'níquel',Co:'cobalto',Cr:'cromo',Mn:'manganeso',Hg:'mercurio',Au:'oro',Pt:'platino',S:'azufre',N:'nitrógeno',C:'carbono',P:'fósforo',Ti:'titanio'}
+const neg={N:['nitruro',3],O:['óxido',2],Cl:['cloruro',1],F:['fluoruro',1],Br:['bromuro',1],I:['yoduro',1],S:['sulfuro',2]}
 const prefix=['','mono','di','tri','tetra','penta','hexa','hepta'],roman=['','I','II','III','IV','V','VI','VII']
 const bank=[]
 for(let [b,list] of Object.entries({
@@ -744,22 +744,103 @@ function musicStart(){
 }
 const examples=['Fe2O3','SnO2','Cu2O','FeCl3','N2O5','CO','CuCl','Mn2O7','PCl5','CO2','FeO','SF6']
 const lessons=[...bank].sort((a,b)=>(examples.includes(a.f)?examples.indexOf(a.f):999)-(examples.includes(b.f)?examples.indexOf(b.f):999))
+const schoolStates={Fe:[2,3],Cu:[1,2],Sn:[2,4],Pb:[2,4],Ni:[2,3],Co:[2,3],Cr:[2,3,6],Mn:[2,3,4,6,7],Hg:[1,2],Au:[1,3],Pt:[2,4],S:[2,4,6],N:[1,2,3,4,5],C:[2,4],P:[3,5],Ti:[2,3,4],Na:[1],Ca:[2],Mg:[2],Al:[3]}
+const extra=[
+ ['Na','Cl',1,1,1,'cloruro de sodio'],['Ca','O',1,1,2,'óxido de calcio'],
+ ['Mg','Cl',1,2,1,'cloruro de magnesio'],['Al','O',2,3,2,'óxido de aluminio'],
+ ['Cu','N',3,1,3,'nitruro de cobre(I)']
+].map(([a,b,x,y,z,name])=>({a,b,x,y,z,v:y*z/x,f:a+(x===1?'':x)+b+(y===1?'':y),names:['',name]}))
+const sequence=[lessons[0],extra[0],lessons[1],extra[4],...extra.slice(1,4),...lessons.slice(2)]
+function equation(svg,c,cue){
+ svg.replaceChildren()
+ const candidates=schoolStates[c.a],fixed=candidates.length===1,sum=c.y*c.z,div=c.x>1
+ const cyan='#63f7ff',red='#ff91a9',yellow='#ffe146',white='#fff9ed',green='#74ffb2'
+ const nodes={}
+ function draw(id,value,x,y,size,color,opacity=1){
+ let el=nodes[id]
+ if(!el){
+ el=nodes[id]=document.createElementNS(svg.namespaceURI,'text')
+ el.id='eq'+id;svg.append(el)
+ }
+ if(el.textContent!==String(value))el.textContent=value
+ el.setAttribute('x',x);el.setAttribute('y',y);el.setAttribute('fill',color);el.setAttribute('font-size',size);el.style.opacity=opacity
+ return el
+ }
+ const lerp=(a,b,p)=>a+(b-a)*p
+ const finishAt=fixed?3100:div?18300:15400
+ return t=>{
+ const p=(a,d=450)=>{let r=Math.min(1,Math.max(0,(t-a)/d));return r*r*(3-2*r)}
+ const between=(a,b)=>p(a,280)*(1-p(b,300))
+ const pulse=(a,b)=>between(a,b)*(.5+.5*Math.cos(t*.015))
+ const right=pulse(4800,7100),left=pulse(8000,10100),answer=p(finishAt,620)
+ const ar=265,br=512,as=ar+(c.a.length===1?60:92),bs=br+(c.b.length===1?60:92)
+ draw('left',c.a,ar,181,114,cyan)
+ draw('right',c.b,br,181,114,red)
+ draw('as',c.x,as,208,55+12*left,left>.3?yellow:cyan,c.x===1?(fixed?0:between(7990,10600)):1)
+ draw('bs',c.y,bs,208,55+12*right,right>.3?yellow:red,c.y===1?(fixed?0:between(4850,7570)):1)
+ draw('negative','−'+c.z,br,68-28*(1-p(350)),63+13*right,right>.3?yellow:red,p(350))
+ const choice=between(1250,3420)
+ if(!fixed)candidates.forEach((v,i)=>{
+ const step=p(1250+i*145,570)
+ draw('choice'+i,'+'+v,ar+((i-(candidates.length-1)/2)*79)*step,66-100*(1-step)+6*Math.sin(t*.005+i),50,cyan,choice*step)
+ })
+ draw('unknown',fixed||answer>.55?'+'+c.v:'x',ar,68,64+left*15+answer*4,answer>.55||fixed?green:yellow,p(fixed?1550:3730))
+ const name=c.names[1],title=draw('name',name,400,fixed?324:396,55,green,p(finishAt+450,680))
+ if(title.getComputedTextLength()>755)title.setAttribute('font-size',55*755/title.getComputedTextLength())
+ if(fixed){
+ cue(t<1350?c.b+' actúa con −'+c.z:t<3200?c.a+' solo tiene una valencia aquí, +'+c.v:'Valencia fija · No se necesitan paréntesis')
+ return
+ }
+ const join=p(10800,1390),pass=p(13300,1550),divide=div?p(15700,1560):0
+ const equationFade=1-p(finishAt-100,600)
+ const result=p(div?17600:14950,480)
+ const lineY=323
+ function product(id,start,x1,x2,sub,top,centerX,color){
+ const fly=p(start,850),vis=between(start-100,start+1460)
+ draw(id+'sub',sub,lerp(x1,centerX-92,fly),lerp(208,310,fly),52,color,vis)
+ draw(id+'op','×',centerX-32,310,47,white,vis*fly)
+ draw(id+'top',top,lerp(x2,centerX+60,fly)+(id==='neg'?124:-193)*Math.sin(Math.PI*fly),lerp(68,310,fly),49,color,vis)
+ }
+ product('neg',5630,bs,br,c.y,'(−'+c.z+')',583,red)
+ product('pos',8710,as,ar,c.x,'x',215,cyan)
+ const L=lerp(212,div?256:298,join),R=lerp(575,374,join)
+ const shift=p(12150,500),eqX=lerp(469,382,pass)
+ const show=equationFade
+ draw('var','x',L+lerp(div?19:0,26,pass),lineY+32*(1-p(10250,520)),77,yellow,p(10250,520)*show)
+ if(div){
+ const cx=lerp(L-23,475,divide),cy=lineY+32*(1-p(10250,520))+62*divide+58*Math.sin(Math.PI*divide)
+ draw('coef',c.x,cx,cy,70-15*divide,cyan,p(10250,520)*(1-result)*show)
+ draw('bar','―',475,334,78,white,p(16350,400)*(1-result)*show)
+ }
+ draw('equals','=',eqX,lineY,65,white,shift*show)
+ draw('zero','0',548,lineY,69,white,shift*(1-p(13200,400))*show)
+ const ex=lerp(R,475,pass)
+ const ey=lineY+32*(1-p(7180,480))-46*Math.sin(Math.PI*pass)-45*divide*(1-result)
+ draw('constant',pass<.52?'−'+sum:result>.55?'+'+c.v:divide<.08||!div?'+'+sum:sum,ex,ey,66-10*divide*(1-result),result>.55?green:red,p(7180,480)*show)
+ const number=p(finishAt-50,690)
+ draw('solution','+'+c.v,lerp(475,ar,number)-230*Math.sin(Math.PI*number),lerp(323,68,number),62,green,Math.sin(Math.PI*number))
+ cue(t<1250?c.b+' actúa con −'+c.z:t<3720?'¿Cuál será la valencia de '+c.a+'?':t<4770?'La llamamos x':t<7930?(c.y===1?'Hay un solo átomo de '+c.b:c.y+' átomos de '+c.b+' con −'+c.z+' cada uno'):t<10700?(div?c.x+' átomos de '+c.a+' con valencia x':'Hay un solo átomo de '+c.a+' · 1 × x = x'):t<13200?'La suma debe ser cero':t<14950?'Sumamos '+sum+' a los dos lados':div&&t<17550?'Dividimos los dos lados entre '+c.x:t<finishAt+500?'x = +'+c.v:'+'+c.v+' se escribe ('+roman[c.v]+')')
+ }
+}
 function learn(topic=1,reverse=false,i=0,practice=false,feedback=''){
  stopGag?.()
- const c=lessons[i],name=c.names[topic],formula=fmt(c.f),next=()=>learn(topic,reverse,(i+1)%lessons.length,practice)
+ const collection=topic&&reverse?sequence:lessons
+ if(i>=collection.length)i=0
+ const c=collection[i],name=c.names[topic],formula=fmt(c.f),next=()=>learn(topic,reverse,(i+1)%collection.length,practice)
+ const change=(mode,dir)=>learn(mode,dir,Math.max(0,(mode&&dir?sequence:lessons).indexOf(c)),practice)
  const controls=`<div class="learnTop">
  <div class="learnRow"><button data-act="exit">‹ Menú</button><button data-act="val" aria-pressed="${!!topic}">Valencias</button><button data-act="prefix" aria-pressed="${!topic}">Prefijos</button></div>
  <div class="learnRow"><button data-act="view" aria-pressed="${!practice}">Aprender</button><button data-act="try" aria-pressed="${practice}">Practicar</button>
- <button data-act="flip" title="Invertir sentido">${reverse?'Fórmula → Nombre':'Nombre → Fórmula'} ⇄</button></div>
- ${!practice?`<select aria-label="Elegir ejemplo">${lessons.map((d,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1}. ${fmt(d.f)} · ${d.names[topic]}</option>`).join('')}</select>`:''}</div>`
+ <button data-act="flip" ${extra.includes(c)?'disabled':''} title="Invertir sentido">${reverse?'Fórmula → Nombre':'Nombre → Fórmula'} ⇄</button></div>
+ ${!practice?`<select aria-label="Elegir ejemplo">${collection.map((d,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1}. ${fmt(d.f)}${topic&&reverse?'':' · '+d.names[topic]}</option>`).join('')}</select>`:''}</div>`
  function wire(box){
- const events={exit:()=>stopGag?.(),val:()=>learn(1,reverse,i,practice),prefix:()=>learn(0,reverse,i,practice),flip:()=>learn(topic,!reverse,i,practice),view:()=>learn(topic,reverse,i),try:()=>learn(topic,reverse,practice?i:((i+1)%lessons.length),true)}
+ const events={exit:()=>stopGag?.(),val:()=>change(1,reverse),prefix:()=>change(0,reverse),flip:()=>change(topic,!reverse),view:()=>learn(topic,reverse,i),try:()=>learn(topic,reverse,practice?i:((i+1)%collection.length),true)}
  box.querySelectorAll('[data-act]').forEach(b=>b.onclick=events[b.dataset.act])
  const select=box.querySelector('select')
  if(select)select.onchange=()=>learn(topic,reverse,+select.value)
  }
  if(!practice||feedback){
- showValences(c,null,{topic,reverse,controls,wire,next,feedback,back:()=>learn(topic,!reverse,i,practice,feedback)})
+ showValences(c,null,{topic,reverse,controls,wire,next,feedback,back:()=>change(topic,!reverse)})
  return
  }
  const box=document.createElement('dialog')
@@ -768,7 +849,7 @@ function learn(topic=1,reverse=false,i=0,practice=false,feedback=''){
  document.body.append(box);box.showModal()
  const close=()=>{box.close();box.remove();stopGag=null}
  stopGag=close;box.oncancel=e=>{e.preventDefault();close()};wire(box)
- const options=shuffle(bank.filter(d=>d!==c)).sort((a,b)=>Number(b.a===c.a)+Number(b.b===c.b)-Number(a.a===c.a)-Number(a.b===c.b))
+ const options=shuffle(collection.filter(d=>d!==c)).sort((a,b)=>Number(b.a===c.a)+Number(b.b===c.b)-Number(a.a===c.a)-Number(a.b===c.b))
  for(const d of shuffle([c,...options.slice(0,3)])){
  const b=document.createElement('button')
  b.textContent=reverse?d.names[topic]:fmt(d.f)
@@ -778,6 +859,7 @@ function learn(topic=1,reverse=false,i=0,practice=false,feedback=''){
  box.querySelector('.hint').onclick=()=>learn(topic,reverse,i,true,'Paso a paso')
 }
 function lessonDrawing(svg,c,reverse,stock,cue){
+ if(stock)return equation(svg,c,cue)
  const ns='http://www.w3.org/2000/svg',pink='#ff97aa',cyan='#61f7ff',gold='#ffe346'
  svg.replaceChildren()
  svg.setAttribute('aria-label',fmt(c.f)+' · '+c.names[+stock])
@@ -806,20 +888,6 @@ function lessonDrawing(svg,c,reverse,stock,cue){
  let start=400-measure()/2
  const centers=words.map(w=>{const width=w.getComputedTextLength(),x=start+width/2;place(w,x,ny);start+=width;return x})
  const phase=(t,a,d)=>{let p=clamp((t-a)/d);return p*p*(3-2*p)}
- if(stock){
- const left=txt(c.x===1?'':c.x,cyan,62),right=txt(c.y===1?'':c.y,pink,62)
- place(left,subA,fn+36);place(right,subB,fn+36)
- const eq=txt('',gold,48),fly=txt('',gold,48)
- return t=>{
- const p=phase(t,3850,1280),answer=t>3000
- eq.textContent=t<1600?c.b+'   →   −'+c.z:t<3000?c.y+' × (−'+c.z+') = −'+c.y*c.z:c.a+'   →   +'+(c.z*c.y)+' ÷ '+c.x+' = +'+c.v
- place(eq,400,249,phase(t,120,360))
- words.forEach((w,j)=>w.style.opacity=j===3?phase(t,5000,180):phase(t,2600,500))
- fly.textContent=p<.48?'+'+c.v:roman[c.v]
- place(fly,mix(400+eq.getComputedTextLength()/2-28,centers[3],p),mix(249,ny,p),answer?phase(t,3700,180)*(1-phase(t,4980,180)):0,48+12*Math.sin(Math.PI*p))
- cue(t<1600?'El '+c.b+' tiene número de oxidación −'+c.z:t<3000?'Sumamos la parte negativa':t<3850?'Repartimos la carga positiva entre '+c.x+' '+(c.x===1?'átomo':'átomos')+' de '+c.a:t<5200?'Escribimos +'+c.v+' en números romanos':c.names[1])
- }
- }
  const routes=[[0,letterB,c.y,c.b,subB,pink],[3,letterA,c.x,c.a,subA,cyan]].map(([j,label,n,sym,x,color])=>({j,label,n,sym,x,color,num:txt(n,color,64),flight:txt('',gold,62)}))
  return t=>{
  const currentRoute=routes[t<3100?0:1]
@@ -845,7 +913,7 @@ function lessonDrawing(svg,c,reverse,stock,cue){
 }
 function showValences(c,ok,lesson=null){
  const box=document.createElement('dialog'),divisor=c.z/c.x,reduce=divisor>1,ones=c.x===1||c.y===1
- const reducedAt=reduce?6650:5400,cleanAt=reducedAt+(ones?1150:0),done=cleanAt+620,total=lesson&&(!lesson.topic||lesson.reverse)?6900:done+1550
+ const reducedAt=reduce?6650:5400,cleanAt=reducedAt+(ones?1150:0),done=cleanAt+620,total=lesson?.topic&&lesson.reverse?(schoolStates[c.a].length===1?5600:c.x>1?21300:18300):lesson&&!lesson.topic?6900:done+1550
  box.className='val'
  box.innerHTML=`<section><div class="vtop"><b style="color:${ok?'#69ffbb':'#ff9b9b'}">${ok?'✓ Acierto':'✕ Fallo'}</b><span>Stock · Valencias</span></div>
  <svg viewBox="0 0 800 440" class="board" aria-label="Formación de ${c.names[1]}">
